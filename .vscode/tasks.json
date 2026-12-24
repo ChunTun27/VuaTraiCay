@@ -1,0 +1,64 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Apps Script - Liên kết dự án",
+      "type": "process",
+      "command": "npm",
+      "args": [
+        "run",
+        "gas:link",
+        "--",
+        "${input:scriptId}"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Apps Script - Đăng nhập Google",
+      "type": "process",
+      "command": "npm",
+      "args": [
+        "run",
+        "gas:login"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Apps Script - Xem tệp sẽ gửi",
+      "type": "process",
+      "command": "npm",
+      "args": [
+        "run",
+        "gas:status"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Apps Script - Mở dự án trên Google",
+      "type": "process",
+      "command": "npm",
+      "args": [
+        "run",
+        "gas:open"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Apps Script - Đẩy mã lên Apps Script",
+      "type": "process",
+      "command": "npm",
+      "args": [
+        "run",
+        "gas:push"
+      ],
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "scriptId",
+      "type": "promptString",
+      "description": "Mã tập lệnh (Script ID) trong Cài đặt dự án Apps Script"
+    }
+  ]
+}
