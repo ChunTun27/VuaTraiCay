@@ -1,0 +1,70 @@
+<div id="pinSetup">
+<style>
+#pinSetup{position:fixed;inset:0;z-index:99999;overflow:auto;background:#f5f7f6;color:#173529;font:16px/1.5 system-ui}
+#pinSetup form{max-width:420px;margin:6vh auto;background:white;padding:28px;border-radius:18px}
+#pinSetup h1{font-size:25px;margin:0}#pinSetup label{display:block;margin-top:16px}
+#pinSetup input,#pinSetup button{display:block;width:100%;padding:12px;border:1px solid #adc5b8;border-radius:10px;font:inherit}
+#pinSetup button{margin-top:18px;background:#146534;color:white;font-weight:bold}
+#pinSetup button[type=button]{background:white;color:#146534}
+#pinSetup button:disabled{opacity:.6}
+</style>
+<form autocomplete="off">
+<h1>PIN Chủ vựa</h1>
+<p>Lần đầu cài PIN, hãy để trống ô đầu tiên.</p>
+<label>PIN hiện tại<input type="password" inputmode="numeric" maxlength="8" pattern="[0-9]{6,8}"></label>
+<button type="button">Mở khóa bằng PIN hiện tại</button>
+<label>PIN mới (6–8 chữ số)<input type="password" inputmode="numeric" maxlength="8" pattern="[0-9]{6,8}" required></label>
+<label>Nhập lại PIN mới<input type="password" inputmode="numeric" maxlength="8" pattern="[0-9]{6,8}" required></label>
+<button>Lưu và mở Tổng quan</button>
+<p role="status" aria-live="polite"></p>
+</form>
+<script>
+window.pinSetup=true;
+(()=>{
+  const panel=document.getElementById('pinSetup');
+  const form=panel.querySelector('form'), message=panel.querySelector('[role=status]');
+  const [current,openButton,next,repeat,save]=form.elements;
+  let attempt=0;
+  async function enter(change){
+    if(openButton.disabled)return;
+    const pin=change?next.value:current.value;
+    if(!/^\d{6,8}$/.test(pin)){message.textContent='Nhập PIN gồm 6–8 chữ số.';return}
+    if(change && pin!==repeat.value){message.textContent='Hai PIN mới chưa khớp.';return}
+    const id=++attempt;
+    openButton.disabled=save.disabled=true;
+    let saved=false;
+    const timer=setTimeout(()=>{
+      message.textContent='Google chưa phản hồi. Nếu vừa lưu, hãy nhập PIN mới vào ô đầu và chọn Mở khóa.';
+      openButton.disabled=save.disabled=false;
+    },20000);
+    try{
+      if(change){
+        message.textContent='Đang lưu PIN…';
+        await new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve)
+          .withFailureHandler(reject).configureAdminPin(current.value,pin));
+        if(id!==attempt)return;
+        saved=true;
+        form.reset();
+      }
+      message.textContent=saved?'Đã lưu PIN. Đang mở khóa…':'Đang mở khóa…';
+      const result=await GAS.call('unlockAdmin',pin);
+      if(id!==attempt)return;
+      clearTimeout(timer);
+      form.reset();
+      panel.remove();
+      session={token:result.token,until:result.expires};
+      route=returnRoute='dash';
+      $('page').textContent='Đang tải Tổng quan Chủ vựa…';
+      await reload();
+    }catch(error){
+      if(id===attempt)message.textContent=(saved?'Đã lưu PIN. ':'')+(error.message||'Không thể kết nối với Google.');
+    }finally{
+      clearTimeout(timer);
+      if(id===attempt)openButton.disabled=save.disabled=false;
+    }
+  }
+  openButton.onclick=()=>enter(false);
+  form.onsubmit=e=>{e.preventDefault();return enter(true)};
+})();
+</script>
+</div>

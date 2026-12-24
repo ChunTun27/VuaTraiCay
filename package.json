@@ -1,0 +1,15 @@
+{
+  "devDependencies": {
+    "@google/clasp": "3.4.1",
+    "googleapis": "176.0.0"
+  },
+  "private": true,
+  "scripts": {
+    "gas:link": "node scripts/link-clasp.cjs",
+    "gas:login": "clasp login",
+    "gas:status": "clasp status",
+    "gas:open": "clasp open-script",
+    "gas:push": "clasp push",
+    "gas:pin": "node scripts/pin.cjs"
+  }
+}

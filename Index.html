@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vựa Trái Cây</title>
+  <style>
+    :root {
+      --green: #15803d;
+      --dark: #14532d;
+      --soft: #dcfce7;
+      --bg: #f5f7f6;
+      --card: #fff;
+      --ink: #17211b;
+      --sub: #5d6b82;
+      --line: #e2e8f0;
+      --warn: #92400e;
+      --red: #b91c1c;
+      --blue: #1d4ed8;
+      --r: 12px;
+      --nav: 76px
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 "Be Vietnam Pro", Inter, system-ui, sans-serif;
+      font-variant-numeric: tabular-nums
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit
+    }
+
+    button {
+      cursor: pointer;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 10px;
+      padding: 8px 12px;
+      color: var(--ink);
+      font-weight: 600
+    }
+
+    button:disabled {
+      opacity: .48;
+      cursor: not-allowed
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #86efac;
+      outline-offset: 2px
+    }
+
+    button.primary {
+      background: var(--green);
+      color: white;
+      border-color: var(--green)
+    }
+
+    button.secondary {
+      background: var(--soft);
+      color: var(--dark);
+      border-color: #bbf7d0
+    }
+
+    button.danger {
+      color: var(--red);
+      background: #fff5f5;
+      border-color: #fecaca
+    }
+
+    button.link {
+      background: transparent;
+      border: 0;
+      color: var(--green);
+      padding: 5px 8px
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: white;
+      color: var(--ink);
+      padding: 9px 10px
+    }
+
+    input[type=checkbox] {
+      width: 20px;
+      min-height: 20px;
+      accent-color: var(--green)
+    }
+
+    textarea {
+      min-height: 78px
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--sub);
+      font-weight: 600
+    }
+
+    label input,
+    label select,
+    label textarea {
+      margin-top: 4px;
+      display: block;
+      color: var(--ink)
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0
+    }
+
+    h1 {
+      font-size: 21px;
+      line-height: 1.3
+    }
+
+    h2 {
+      font-size: 17px
+    }
+
+    h3 {
+      font-size: 15px
+    }
+
+    small,
+    .muted {
+      color: var(--sub);
+      font-size: 12px
+    }
+
+    .money {
+      font-weight: 800;
+      color: var(--green)
+    }
+
+    .dangerText {
+      color: var(--red)
+    }
+
+    .warning {
+      color: var(--warn)
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(23, 33, 27, .04)
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .spread {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px
+    }
+
+    .wrap {
+      flex-wrap: wrap
+    }
+
+    .grow {
+      flex: 1;
+      min-width: 0
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px
+    }
+
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px
+    }
+
+    .grid4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px
+    }
+
+    .tag {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+      background: #f1f5f9;
+      color: #475569
+    }
+
+    .tag.ok {
+      background: var(--soft);
+      color: var(--dark)
+    }
+
+    .tag.warn {
+      background: #fef3c7;
+      color: var(--warn)
+    }
+
+    .tag.info {
+      background: #dbeafe;
+      color: var(--blue)
+    }
+
+    .tag.bad {
+      background: #fee2e2;
+      color: var(--red)
+    }
+
+    .hero {
+      background: var(--dark);
+      color: #fff;
+      border: 0;
+      padding: 18px;
+      border-radius: 16px
+    }
+
+    .hero .muted {
+      color: #d1fae5
+    }
+
+    .big {
+      font-weight: 800;
+      font-size: 26px;
+      line-height: 1.15
+    }
+
+    .mini {
+      font-size: 12px
+    }
+
+    .icon {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      background: var(--soft);
+      color: var(--green);
+      border-radius: 12px;
+      font-size: 24px;
+      flex: none
+    }
+
+    .heroicon {
+      font-size: 24px
+    }
+
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 8;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px 8px
+    }
+
+    .topInner {
+      max-width: 980px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px
+    }
+
+    .role {
+      font-size: 12px;
+      color: var(--dark);
+      background: var(--soft);
+      border: 1px solid #bbf7d0;
+      white-space: nowrap
+    }
+
+    .brand {
+      font-size: 10px;
+      letter-spacing: .03em;
+      color: var(--sub);
+      margin-top: 2px
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 16px calc(var(--nav) + 24px)
+    }
+
+    .page.cartPage {
+      padding-bottom: calc(var(--nav) + 162px)
+    }
+
+    .nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+      background: #fff;
+      border-top: 1px solid var(--line);
+      z-index: 12
+    }
+
+    .navInner {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      max-width: 700px;
+      margin: auto;
+      align-items: end
+    }
+
+    .nav button {
+      border: 0;
+      background: transparent;
+      padding: 4px 2px;
+      font-size: 11px;
+      font-weight: 600;
+      display: grid;
+      justify-items: center;
+      color: var(--sub);
+      gap: 3px;
+      min-height: 52px;
+      white-space: nowrap
+    }
+
+    .nav button span {
+      font-size: 19px;
+      line-height: 26px
+    }
+
+    .nav button.active {
+      color: var(--green)
+    }
+
+    .nav button.pos span {
+      background: var(--green);
+      border-radius: 50%;
+      color: white;
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      margin-top: -19px;
+      font-size: 24px;
+      box-shadow: 0 4px 12px #14532d33
+    }
+
+    .chips {
+      display: flex;
+      gap: 7px;
+      overflow: auto;
+      padding-bottom: 3px;
+      scrollbar-width: none
+    }
+
+    .chips button {
+      min-height: 34px;
+      font-size: 12px;
+      white-space: nowrap;
+      border-radius: 999px;
+      padding: 5px 12px
+    }
+
+    .chips .active {
+      color: var(--dark);
+      background: var(--soft);
+      border-color: #bbf7d0
+    }
+
+    .product {
+      padding: 11px;
+      display: grid;
+      gap: 9px
+    }
+
+    .product .fruit {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      border-radius: 10px;
+      background: #f0fdf4
+    }
+
+    .product .title {
+      font-weight: 750;
+      font-size: 14px;
+      line-height: 1.3;
+      overflow-wrap: anywhere
+    }
+
+    .product .extra {
+      font-size: 11px;
+      color: var(--sub)
+    }
+
+    .product .value {
+      font-size: 17px;
+      color: var(--green);
+      font-weight: 850;
+      text-align: right
+    }
+
+    .product .stepper {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) 42px;
+      gap: 4px
+    }
+
+    .stepper button {
+      padding: 4px;
+      font-size: 20px;
+      background: var(--soft);
+      color: var(--dark);
+      min-height: 42px
+    }
+
+    .stepper input {
+      text-align: center;
+      padding: 6px 2px;
+      min-height: 42px
+    }
+
+    .priceInput {
+      font-weight: 700;
+      color: var(--green);
+      text-align: right
+    }
+
+    .product.disabled {
+      opacity: .6
+    }
+
+    .cartBar {
+      position: fixed;
+      bottom: var(--nav);
+      left: 0;
+      right: 0;
+      z-index: 11;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -5px 20px #17211b0a;
+      padding: 10px 16px
+    }
+
+    .cartInner {
+      max-width: 980px;
+      margin: auto;
+      display: grid;
+      gap: 7px
+    }
+
+    .cartInner input {
+      min-height: 38px;
+      padding: 6px 8px;
+      font-size: 18px;
+      font-weight: 800;
+      text-align: right;
+      color: var(--green)
+    }
+
+    .cartBar .row button {
+      flex: 1;
+      min-height: 37px;
+      font-size: 12px
+    }
+
+    .cartBar .primary {
+      min-height: 46px;
+      padding: 8px 14px
+    }
+
+    .listItem {
+      display: flex;
+      gap: 10px;
+      align-items: center
+    }
+
+    .fieldrow {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px
+    }
+
+    .fieldrow>* {
+      min-width: 0
+    }
+
+    .sep {
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      margin-top: 8px
+    }
+
+    .metric {
+      border-radius: 10px;
+      background: #f8fafc;
+      padding: 9px
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 17px
+    }
+
+    .progress {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden
+    }
+
+    .progress i {
+      display: block;
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px
+    }
+
+    .order-card {
+      display: grid;
+      gap: 8px
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px
+    }
+
+    .actions button {
+      flex: 1;
+      font-size: 12px
+    }
+
+    .block {
+      padding: 24px;
+      text-align: center;
+      max-width: 520px;
+      margin: 32px auto
+    }
+
+    .block .icon {
+      margin: 0 auto 12px
+    }
+
+    .empty {
+      text-align: center;
+      padding: 32px 15px;
+      color: var(--sub)
+    }
+
+    .drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: #17211b70;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center
+    }
+
+    .drawer[hidden] {
+      display: none
+    }
+
+    .sheet {
+      background: white;
+      border-radius: 20px 20px 0 0;
+      max-width: 620px;
+      width: 100%;
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    .sheetHead {
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center
+    }
+
+    .sheetHead button {
+      border: none;
+      min-width: 44px;
+      font-size: 21px
+    }
+
+    #sheetForm {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column
+    }
+
+    .sheetBody {
+      padding: 14px 16px;
+      overflow: auto;
+      display: grid;
+      gap: 12px
+    }
+
+    .sheetBottom[hidden] {
+      display: none
+    }
+
+    .sheetBottom {
+      position: sticky;
+      bottom: 0;
+      padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+      background: white;
+      border-top: 1px solid var(--line)
+    }
+
+    .sheetBottom button {
+      width: 100%;
+      min-height: 48px
+    }
+
+    .error {
+      color: var(--red);
+      font-weight: 650;
+      font-size: 13px;
+      border-radius: 9px;
+      background: #fef2f2;
+      padding: 9px;
+      display: none
+    }
+
+    .error.show {
+      display: block
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 99;
+      bottom: calc(var(--nav) + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: min(90vw, 440px);
+      background: var(--dark);
+      color: white;
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px #0003;
+      font-size: 13px;
+      min-width: 220px;
+      text-align: center
+    }
+
+    .toast.err {
+      background: var(--red)
+    }
+
+    .toast[hidden] {
+      display: none
+    }
+
+    .chart {
+      height: 120px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding-top: 10px
+    }
+
+    .chart div {
+      flex: 1;
+      text-align: center;
+      font-size: 10px;
+      color: var(--sub)
+    }
+
+    .chart i {
+      display: block;
+      border-radius: 5px 5px 0 0;
+      background: var(--green);
+      min-height: 3px;
+      margin-bottom: 4px
+    }
+
+    .pinDots {
+      letter-spacing: 8px;
+      font-size: 29px;
+      text-align: center;
+      color: var(--green);
+      padding: 10px
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px
+    }
+
+    .keypad button {
+      min-height: 54px;
+      font-size: 21px
+    }
+
+    .badgeRole {
+      background: var(--soft);
+      color: var(--dark);
+      font-size: 12px;
+      border-radius: 999px;
+      padding: 6px 10px
+    }
+
+    .noteBox {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      color: var(--dark)
+    }
+
+    .adminOnly {
+      background: #f8fafc
+    }
+
+    .combos {
+      display: grid;
+      gap: 8px
+    }
+
+    .combo {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px
+    }
+
+    .right {
+      text-align: right
+    }
+
+    @media(min-width:720px) {
+      .page.cartPage {
+        padding-bottom: 220px
+      }
+
+      .page {
+        padding-left: 20px;
+        padding-right: 20px
+      }
+
+      .product-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px
+      }
+
+      .desktop2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px
+      }
+
+      .drawer {
+        align-items: center
+      }
+
+      .sheet {
+        border-radius: 20px;
+        max-height: 90vh
+      }
+
+      .hero .big {
+        font-size: 32px
+      }
+    }
+
+    @media(max-width:719px) {
+      .product-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px
+      }
+
+      .page {
+        padding-left: 12px;
+        padding-right: 12px
+      }
+
+      .top {
+        padding: 12px 12px 8px
+      }
+
+      .product {
+        padding: 9px
+      }
+
+      .product .fruit {
+        width: 34px;
+        height: 34px;
+        font-size: 22px
+      }
+
+      .product .title {
+        font-size: 13px
+      }
+
+      .product .stepper {
+        grid-template-columns: 35px minmax(0, 1fr) 35px
+      }
+
+      .grid4 button {
+        padding: 7px 3px;
+        font-size: 11px
+      }
+
+      .fieldrow {
+        gap: 6px
+      }
+
+      .cartBar {
+        padding: 8px 12px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="top" id="top"></header>
+  <main class="page" id="page"></main>
+  <section class="cartBar" id="cartBar" hidden></section>
+  <nav class="nav" id="nav"></nav>
+  <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h2 id="sheetTitle"></h2><button type="button" onclick="App.close()" aria-label="Đóng">×</button>
+      </div>
+      <form id="sheetForm">
+        <div class="sheetBody" id="sheetBody"></div>
+        <div class="sheetBottom" id="sheetBottom"></div>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script>
+    'use strict';
+    const GAS = {
+      call(name, payload) {
+        const started = performance.now();
+        return new Promise((resolve, reject) => {
+          if (!window.google?.script?.run) { reject(new Error('Chưa chạy trong Google Apps Script.')); return; }
+          const run = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+          run[name](payload);
+        }).finally(() => performance.measure('GAS ' + name, { start: started }));
+      }
+    };
+    const $ = id => document.getElementById(id);
+    const money = n => Math.round(Number(n) || 0).toLocaleString('vi-VN') + ' đ';
+    const plainMoney = n => Math.round(Number(n) || 0).toLocaleString('vi-VN');
+    const qty = n => Number(n || 0).toLocaleString('vi-VN', { maximumFractionDigits: 3, useGrouping: false });
+    const round3 = n => Math.round(n * 1000) / 1000;
+    const vnNumber = v => { let s = String(v ?? '').trim().replace(/\s/g, ''); if (!s) return 0; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); return Number(s); };
+    const vnMoney = v => Number(String(v ?? '').trim().replace(/[.\sđ₫]/g, ''));
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const vnDate = s => s ? String(s).slice(0, 10).split('-').reverse().join('/') : '';
+    const nowText = () => new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short' }).format(new Date());
+    const localMinute = () => { const p = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()); return p.replace(' ', 'T') };
+    const validQty = (x, unit, zero = false) => Number.isFinite(x) && x >= (zero ? 0 : unit === 'kg' ? .001 : 1) && x <= 1e7 && (unit === 'kg' ? Math.abs(x * 1000 - Math.round(x * 1000)) < 1e-5 : Number.isInteger(x));
+    const validMoney = x => Number.isSafeInteger(x) && x >= 0 && x <= 1e12;
+    const check = (cond, msg) => { if (!cond) throw Error(msg) };
+    function allocate(lines, total) { const gross = lines.map(l => Math.round(l.quantity * l.price)), sum = gross.reduce((a, b) => a + b, 0); check(validMoney(total) && total <= sum, 'Tổng tiền phải nằm trong khoảng 0 đến tổng gốc.'); if (!sum) return gross; const denom = BigInt(sum), target = BigInt(total); const vals = gross.map(v => Number(BigInt(v) * target / denom)); let left = total - vals.reduce((a, b) => a + b, 0); const order = gross.map((v, i) => [i, BigInt(v) * target % denom]).sort((a, b) => a[1] === b[1] ? a[0] - b[0] : a[1] > b[1] ? -1 : 1); for (let i = 0; left; i++, left--)vals[order[i][0]]++; return vals; }
+    let db, busy = false, pending = null;
+    let session = { until: 0, token: '' }, pinBuffer = '', returnRoute = 'sales';
+    const uid = () => crypto.randomUUID();
+    const fields = f => Object.fromEntries(new FormData(f));
+    const payment = f => ({ ...fields(f), amount: getM(f, 'amount') });
+    function busyState(value) {
+      busy = value;
+      for (const id of ['top', 'page', 'nav', 'cartBar', 'drawer']) $(id).inert = value;
+      document.body.style.cursor = value ? 'progress' : '';
+    }
+    function clearSession() {
+      session = { until: 0, token: '' };
+      recv = { supplier: '', date: today(), items: {}, method: 'Tiền mặt', paid: null, target: null };
+      App.clsCtx = null;
+      pending = null;
+      close();
+      $('sheetBody').replaceChildren();
+      route = 'sales';
+      db = null;
+    }
+    function loadError(error, saved = '') {
+      for (const id of ['top', 'nav', 'cartBar']) $(id).replaceChildren();
+      $('page').innerHTML = '<div class="card stack"><h2>' + esc(saved || 'Không tải được dữ liệu') + '</h2><p>' + esc(error.message) + '</p>' + b('Tải lại', 'refresh()', 'primary') + '</div>';
+    }
+    async function reload(saved = '') {
+      busyState(true);
+      try {
+        const adminToken = session.token;
+        const data = await GAS.call('getSnapshot', { adminToken, page: route, period: reportPeriod, includeCash: ['reports', 'finance'].includes(route) });
+        if (adminToken && (!data.stats || !isAdmin())) {
+          clearSession();
+          return await reload(saved);
+        }
+        data.products.forEach(p => { p.stock = p.qty; p.icon = '🍈' });
+        const returned = new Map();
+        for (const o of data.orders) for (const l of o.lines) {
+          if (l.original) returned.set(l.original, round3((returned.get(l.original) || 0) + l.quantity));
+        }
+        for (const o of data.orders) for (const l of o.lines) {
+          l.outside = l.net;
+          l.returned = returned.get(l.id) || 0;
+        }
+        if (route === 'order' && !data.orders.some(o => o.id === selectedOrder)) route = 'orders';
+        if (data.transactions) for (const t of data.transactions) t.sign = t.type.startsWith('Thu ') ? 1 : -1;
+        if (adminToken && !isAdmin()) { clearSession(); return await reload(saved) }
+        db = data;
+        render();
+        if (saved) notify(saved);
+      } catch (e) { loadError(e, saved) }
+      finally { busyState(false) }
+    }
+    async function write(name, payload, done) {
+      if (busy) return;
+      busyState(true);
+      try {
+        const key = JSON.stringify([name, payload], (_, value) => {
+          if (typeof value === 'number' && !Number.isFinite(value)) throw Error('Vui lòng kiểm tra các ô nhập số.');
+          return value;
+        });
+        if (pending?.key !== key) pending = { key, token: uid() };
+        const result = await GAS.call(name, JSON.parse(JSON.stringify({ ...payload, token: pending.token, adminToken: session.token })));
+        pending = null;
+        close();
+        if (done) done(result);
+        await reload('Đã lưu ' + (result.id || ''));
+      } catch (e) {
+        if ($('drawer').hidden) notify(e.message, true); else formErr(e.message);
+      } finally { busyState(false) }
+    }
+    async function logout() {
+      const token = session.token;
+      clearSession();
+      loadError(new Error('Đang tải dữ liệu nhân viên…'), 'Đã khóa quản trị');
+      if (token) GAS.call('lockAdmin', token).catch(e => notify(e.message, true));
+      await reload();
+    }
+
+    const isAdmin = () => Date.now() < session.until;
+    const requireAdmin = () => check(isAdmin(), 'Cần mở khóa Chủ vựa bằng PIN.');
+    const prod = id => db.products.find(p => p.id === id), ord = id => db.orders.find(o => o.id === id), cust = id => db.customers.find(c => c.id === id), sup = id => db.suppliers.find(c => c.id === id), exp = id => db.expenses.find(c => c.id === id);
+    const available = p => round3(p.stock - p.reserved);
+    const orderBalance = o => o.status === 'Hoàn tất' && o.type === 'Bán hàng' ? o.groupBalance : o.balance;
+    const debt = c => c.debt;
+    const orderName = o => cust(o.customer)?.name || 'Khách lẻ';
+    const statusTag = s => '<span class="tag ' + (s === 'Hoàn tất' || s === 'Hàng mới' ? 'ok' : s === 'Chờ giao' || s === 'Hàng hôm qua' ? 'warn' : s === 'Đang giao' ? 'info' : s === 'Chờ xử lý' || s === 'Giao thất bại' ? 'bad' : '') + '">' + esc(s) + '</span>';
+    const btn = (t, act, cls = '') => '<button type="button" class="' + esc(cls) + '" onclick="' + esc('App.' + act) + '">' + t + '</button>';
+    const input = (n, t, v = '', o = '') => '<label>' + esc(t) + '<input name="' + n + '" value="' + esc(v) + '" ' + o + '></label>';
+    const select = (n, t, vals, value = '') => '<label>' + esc(t) + '<select name="' + n + '">' + vals.map(z => { let [v, l] = Array.isArray(z) ? z : [z, z]; return '<option value="' + esc(v) + '" ' + (String(v) === String(value) ? 'selected' : '') + '>' + esc(l) + '</option>' }).join('') + '</select></label>';
+    const textarea = (n, t, v = '') => '<label>' + esc(t) + '<textarea name="' + n + '">' + esc(v) + '</textarea></label>';
+    const moneyInput = (n, t, v = 0) => input(n, t, plainMoney(v), 'inputmode="numeric"');
+    const qtyInput = (n, t, v = 0) => input(n, t, qty(v), 'inputmode="decimal"');
+    const methodSelect = (v = 'Tiền mặt') => select('method', 'Phương thức thanh toán', ['Tiền mặt', 'Chuyển khoản'], v);
+    const field = (f, n) => f.elements[n]?.value ?? '';
+    const getM = (f, n) => vnMoney(field(f, n)), getQ = (f, n) => vnNumber(field(f, n));
+    const optionsCustomer = () => [['', 'Khách lẻ'], ...db.customers.map(c => [c.id, c.name + ' · ' + c.phone])];
+    const optionsSupplier = () => db.suppliers.map(c => [c.id, c.name]);
+    const titleMap = { dash: 'Tổng quan', sales: 'Bán hàng nhanh', stock: 'Kho hàng', orders: 'Đơn hàng', order: 'Chi tiết đơn hàng', receive: 'Nhập hàng nhanh', classify: 'Phân loại', contacts: 'Đối tác', finance: 'Thu chi & công nợ', reports: 'Báo cáo', more: 'Thêm', pin: 'Mở khóa quản trị' };
+    let route = 'sales', filter = '', category = 'Tất cả', statusFilter = 'Tất cả', stockFilter = 'Tất cả', contactTab = 'customer', financeTab = 'customer', selectedOrder = '', receiptTab = 'new', reportPeriod = 'Hôm nay';
+    let sale = { customer: '', mode: 'Tại vựa', method: 'Tiền mặt', debt: false, items: {}, target: null };
+    let recv = { supplier: '', date: today(), items: {}, method: 'Tiền mặt', paid: null, target: null };
+    function saleLines() { return Object.entries(sale.items).filter(([id, l]) => l.quantity > 0 && prod(id)).map(([id, l]) => ({ lot: id, quantity: l.quantity, price: l.price, product: prod(id) })) }
+    function totals() { const lines = saleLines(), gross = lines.reduce((a, l) => a + Math.round(l.quantity * l.price), 0), target = sale.target == null ? gross : sale.target, allocated = allocate(lines, target); return { lines: lines.map((l, i) => ({ ...l, total: allocated[i] })), gross, total: target, discount: gross - target } }
+    function recLines() { return Object.entries(recv.items).filter(([, l]) => l.received > 0).map(([id, l]) => ({ ...l, id })) }
+    const recTotal = () => recLines().reduce((a, l) => a + Math.round(l.received * l.cost), 0);
+    const sortProducts = () => db.products.slice().sort((a, b) => ({ 'Hàng tồn nhiều ngày': 0, 'Hàng hôm qua': 1, 'Hàng mới': 2 }[a.status] ?? 3) - ({ 'Hàng tồn nhiều ngày': 0, 'Hàng hôm qua': 1, 'Hàng mới': 2 }[b.status] ?? 3));
+    const getMatch = x => !filter || JSON.stringify(x).toLowerCase().includes(filter.toLowerCase());
+    let toastTimer; function notify(msg, err = false) { $('toast').textContent = msg; $('toast').className = 'toast' + (err ? ' err' : ''); $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 2800) }
+    const formErr = msg => { let el = $('formError'); if (el) { el.textContent = msg; el.classList.add('show') } else notify(msg, true) };
+    let onSave = null, lockedSubmit = false;
+    function modal(title, html, saveLabel, handler) { $('sheetForm').oninput = null; $('sheetTitle').textContent = title; $('sheetBody').innerHTML = html + '<div class="error" id="formError" role="alert"></div>'; $('sheetBottom').innerHTML = saveLabel ? '<button class="primary" id="submitBtn" type="submit">' + esc(saveLabel) + '</button>' : ''; $('sheetBottom').hidden = !saveLabel; onSave = handler; $('drawer').hidden = false; lockedSubmit = false; document.body.style.overflow = 'hidden'; }
+    function close() { $('sheetForm').oninput = null; $('drawer').hidden = true; document.body.style.overflow = ''; onSave = null }
+    $('sheetForm').addEventListener('submit', async e => { e.preventDefault(); if (lockedSubmit || !onSave) return; lockedSubmit = true; let b = $('submitBtn'); if (b) b.disabled = true; try { await onSave(e.target) } catch (err) { formErr(err.message) } finally { lockedSubmit = false; if (b) b.disabled = false } });
+    const App = {
+      close, notify, go(key) { if (!(key in titleMap)) return; close(); if (key !== 'pin') returnRoute = key; route = key; filter = ''; category = 'Tất cả'; if (['reports', 'finance'].includes(key)) return reload(); render(); window.scrollTo(0, 0); },
+      search(v) { filter = v; renderPage(true) }, category(v) { category = v; renderPage() }, role() { if (isAdmin()) return logout(); pinBuffer = ''; returnRoute = route; route = 'pin'; render() },
+      async key(v) {
+        if (busy) return;
+        if (v === 'cancel') { pinBuffer = ''; return App.go(returnRoute) }
+        if (v === 'x') pinBuffer = pinBuffer.slice(0, -1);
+        else if (v === 'ok') {
+          if (pinBuffer.length < 6) return notify('PIN cần từ 6 đến 8 chữ số', true);
+          busyState(true);
+          try {
+            const result = await GAS.call('unlockAdmin', pinBuffer);
+            session = { token: result.token, until: result.expires };
+            route = returnRoute === 'pin' ? 'dash' : returnRoute;
+            await reload();
+          } catch (e) { notify(e.message, true) }
+          finally { pinBuffer = ''; busyState(false); if (route === 'pin') renderPage() }
+          return;
+        } else if (pinBuffer.length < 8) pinBuffer += v;
+        renderPage();
+      },
+      chooseCustomer() { modal('Chọn khách hàng', select('customer', 'Khách hàng', optionsCustomer(), sale.customer) + btn('＋ Tạo khách mới', 'contactNew("customer",true)', 'secondary'), 'Xác nhận', f => { sale.customer = field(f, 'customer'); close(); renderPage() }) },
+      saleQty(id, delta) { let p = prod(id), l = sale.items[id] || { quantity: 0, price: p.price }; let n = round3(l.quantity + delta); let candidate = Math.min(available(p), Math.max(0, n)); if (Math.round(candidate * l.price) + saleLines().filter(x => x.lot !== id).reduce((a, x) => a + Math.round(x.quantity * x.price), 0) > 1e12) return notify('Tổng tiền vượt giới hạn.', true); sale.items[id] = { ...l, quantity: candidate }; sale.target = null; renderPage() },
+      saleValue(id, k, v) { let p = prod(id), l = sale.items[id] || { quantity: 0, price: p.price }; let n = k === 'quantity' ? vnNumber(v) : vnMoney(v); if (k === 'quantity' && (!validQty(n, p.unit, true) || n > available(p))) return notify('Số lượng sai hoặc vượt tồn có thể bán.', true), renderPage(); if (k === 'price' && !validMoney(n)) return notify('Đơn giá không hợp lệ.', true), renderPage(); let tmp = { ...l, [k]: n }; if (Math.round(tmp.quantity * tmp.price) + saleLines().filter(x => x.lot !== id).reduce((a, x) => a + Math.round(x.quantity * x.price), 0) > 1e12) return notify('Tổng tiền vượt giới hạn.', true), renderPage(); sale.items[id] = tmp; sale.target = null; renderPage() },
+      saleTotal(v) { try { let t = vnMoney(v), gross = totals().gross; check(validMoney(t) && t <= gross, 'Tổng tiền phải không vượt tổng gốc; muốn tăng hãy sửa đơn giá.'); sale.target = t; renderPage() } catch (e) { notify(e.message, true); renderPage() } },
+      saleMode(v) { sale.mode = v; renderPage(); if (v === 'Giao hàng' && saleLines().length) App.checkout(true) }, saleMethod(v) { sale.debt = v === 'Ghi nợ'; if (!sale.debt) sale.method = v; renderPage(); if (sale.debt && saleLines().length) App.checkout(true) },
+      clearSale() { sale.items = {}; sale.target = null; renderPage(); notify('Đã xóa giỏ tạm') },
+      checkout(force = false) {
+        try {
+          let t = totals(); check(t.lines.length > 0, 'Chưa chọn mặt hàng.'); check(t.lines.every(l => validQty(l.quantity, l.product.unit) && l.quantity <= available(l.product) && validMoney(l.price)), 'Số lượng hoặc giá không hợp lệ.'); let free = t.lines.some(l => l.total === 0); if (!force && sale.mode === 'Tại vựa' && !sale.debt && !free) { return saveSale({ customer: sale.customer, mode: sale.mode, paid: t.total, fee: 0, method: sale.method, note: '', gift: false }); }
+          const ship = sale.mode === 'Giao hàng'; const c = cust(sale.customer) || {}; let h = select('customer', 'Khách hàng *', optionsCustomer(), sale.customer) + btn('＋ Tạo khách mới', 'contactNew("customer",true)', 'secondary') + '<div class="card stack">' + t.lines.map(l => '<div class="spread"><div><b>' + esc(l.product.name) + '</b><p class="muted">' + qty(l.quantity) + ' ' + esc(l.product.unit) + ' × ' + money(l.price) + '</p></div><b>' + money(l.total) + '</b></div>').join('') + '</div>';
+          if (ship) h += '<h3>Thông tin giao hàng</h3>' + input('receiver', 'Người nhận *', c.name || '', 'required') + input('phone', 'Điện thoại *', c.phone || '', 'inputmode="tel" required') + input('address', 'Địa chỉ giao *', c.address || '', 'required') + input('when', 'Hẹn giao *', localMinute(), 'type="datetime-local" required') + '<div class="fieldrow">' + input('packages', 'Số kiện *', 1, 'type="number" min="1" step="1"') + input('courier', 'Người giao (gán sau)') + '</div>' + moneyInput('fee', 'Phí giao (đ)', 0);
+          h += '<div class="card stack"><div class="spread"><span>Tiền hàng</span><b>' + money(t.total) + '</b></div><div class="spread"><b>Tổng cộng</b><b id="checkoutTotal">' + money(t.total) + '</b></div>' + moneyInput('paid', 'Số tiền thực thu', sale.debt ? 0 : t.total) + methodSelect(sale.method) + '<div class="spread"><span>Còn thiếu</span><b id="checkoutDebt" class="warning">' + money(sale.debt ? t.total : 0) + '</b></div>' + input('due', 'Hạn nợ (tùy chọn)', '', 'type="date"') + '</div>' + textarea('note', 'Ghi chú đơn');
+          if (free) h += '<label class="row"><input name="gift" type="checkbox"> Xác nhận dòng 0 đồng là hàng tặng</label>';
+          modal('Chi tiết & thanh toán', h, 'Xác nhận lưu đơn', f => saveSale({ customer: field(f, 'customer'), mode: sale.mode, fee: ship ? getM(f, 'fee') : 0, paid: getM(f, 'paid'), method: field(f, 'method'), note: field(f, 'note'), due: field(f, 'due'), gift: f.elements.gift?.checked, delivery: ship ? { receiver: field(f, 'receiver'), phone: field(f, 'phone'), address: field(f, 'address'), when: field(f, 'when'), packages: getQ(f, 'packages'), courier: field(f, 'courier') } : null }));
+          let fn = $('sheetForm'); fn.oninput = () => { if ($('checkoutTotal')) { let total = t.total + (ship ? getM(fn, 'fee') : 0); $('checkoutTotal').textContent = money(total); $('checkoutDebt').textContent = money(total - getM(fn, 'paid')); } };
+        } catch (e) { notify(e.message, true) }
+      },
+      contactNew(kind = 'customer', fromSale = false) {
+        if (kind === 'supplier') { try { requireAdmin() } catch (e) { return notify(e.message, true) } } let h = input('name', 'Tên *', '', 'required') + input('phone', 'Số điện thoại', '', 'inputmode="tel"') + input('address', 'Địa chỉ') + (kind === 'customer' ? select('group', 'Nhóm khách', ['Khách lẻ', 'Mối quen', 'Mối sỉ']) : '') + textarea('note', 'Ghi chú');
+        modal(kind === 'customer' ? 'Thêm khách hàng' : 'Thêm chủ vườn', h, 'Lưu đối tác', f => write('addContact', { kind, ...fields(f) }, r => { if (fromSale) sale.customer = r.id; if (kind === 'supplier') recv.supplier = r.id }))
+      },
+      contactEdit(kind, id) { try { requireAdmin(); let c = kind === 'customer' ? cust(id) : sup(id); modal('Sửa đối tác', input('name', 'Tên', c.name) + input('phone', 'Điện thoại', c.phone) + input('address', 'Địa chỉ', c.address) + textarea('note', 'Ghi chú', c.note), 'Lưu', f => write('updateContact', { kind, id, ...fields(f) })) } catch (e) { notify(e.message, true) } },
+      contactsTab(v) { contactTab = v; renderPage() },
+      inventoryFilter(v) { stockFilter = v; renderPage() },
+      sellNow(id) { let p = prod(id); sale.items[id] = { quantity: Math.min(p.unit === 'kg' ? 10 : 1, available(p)), price: p.price }; sale.target = null; App.go('sales') },
+      price(id) { try { requireAdmin(); let p = prod(id), old = p.price; modal('Đổi giá bán', '<div class="noteBox">' + esc(p.name) + ' · ' + money(old) + '/' + esc(p.unit) + '</div>' + moneyInput('price', 'Giá bán mới', old), 'Cập nhật giá', f => write('updatePrice', { lot: id, previousPrice: old, price: getM(f, 'price') })) } catch (e) { notify(e.message, true) } },
+      loss(id) { try { requireAdmin(); let p = prod(id); modal('Ghi nhận hao hụt', '<div class="noteBox">Có thể bán: ' + qty(available(p)) + ' ' + esc(p.unit) + '</div>' + qtyInput('quantity', 'Số lượng hao hụt') + select('reason', 'Lý do', db.config.losses) + textarea('note', 'Ghi chú'), 'Lưu hao hụt', f => write('recordLoss', { lot: id, ...fields(f), quantity: getQ(f, 'quantity') })) } catch (e) { notify(e.message, true) } },
+      adjust(id) { try { requireAdmin(); let p = prod(id); modal('Điều chỉnh tồn kho', select('type', 'Loại điều chỉnh', ['Kiểm kê thiếu', 'Kiểm kê thừa', 'Chuyển loại', 'Trả chủ vườn']) + qtyInput('quantity', 'Số lượng') + select('target', 'Lô đích khi chuyển loại', [['', 'Không chọn'], ...db.products.filter(t => t.id !== id && t.receiptLine === p.receiptLine && t.unit === p.unit && t.cost === p.cost).map(t => [t.id, t.id + ' · ' + t.name])]) + moneyInput('credit', 'Tiền giảm phải trả nếu trả chủ vườn') + textarea('note', 'Lý do *'), 'Lưu điều chỉnh', f => write('adjustStock', { lot: id, ...fields(f), quantity: getQ(f, 'quantity'), credit: getM(f, 'credit') })) } catch (e) { notify(e.message, true) } },
+      recvSupplier() { try { requireAdmin(); modal('Chọn chủ vườn', select('supplier', 'Chủ vườn', optionsSupplier(), recv.supplier) + btn('＋ Thêm chủ vườn', 'contactNew("supplier")', 'secondary'), 'Xác nhận', f => { recv.supplier = field(f, 'supplier'); close(); renderPage() }) } catch (e) { notify(e.message, true) } },
+      recvDate(v) { recv.date = v; renderPage() }, recvTab(v) { receiptTab = v; renderPage() },
+      recvQty(id, d) { try { requireAdmin(); let l = recv.items[id]; if (!l) { let p = prod(id); l = { name: p.name, unit: p.unit, expected: 0, received: 0, cost: p.cost, note: '', icon: p.icon }; } l.received = Math.max(0, round3(l.received + d)); if (!l.expected) l.expected = l.received; recv.items[id] = l; recv.target = null; recv.paid = null; renderPage() } catch (e) { notify(e.message, true) } },
+      recvValue(id, k, v) { try { requireAdmin(); let l = recv.items[id] || { name: prod(id).name, unit: prod(id).unit, expected: 0, received: 0, cost: prod(id).cost, note: '', icon: prod(id).icon }; let n = k === 'cost' ? vnMoney(v) : vnNumber(v); check(k === 'cost' ? validMoney(n) : validQty(n, l.unit, true), 'Giá hoặc số lượng sai.'); l[k] = n; recv.items[id] = l; recv.paid = null; recv.target = null; renderPage() } catch (e) { notify(e.message, true); renderPage() } },
+      newFruit() { try { requireAdmin(); modal('Thêm trái cây mới', input('name', 'Tên trái cây *', '', 'required') + select('unit', 'Đơn vị', db.config.units) + qtyInput('expected', 'SL dự kiến') + qtyInput('received', 'SL thực nhận', 10) + moneyInput('cost', 'Giá nhập') + textarea('note', 'Ghi chú / cỡ / mẫu'), 'Thêm vào phiếu', f => { requireAdmin(); let name = field(f, 'name').trim(), unit = field(f, 'unit'), expected = getQ(f, 'expected'), received = getQ(f, 'received'), cost = getM(f, 'cost'); check(name && validQty(expected, unit, true) && validQty(received, unit) && validMoney(cost), 'Thông tin nhập không hợp lệ.'); recv.items['NEW-' + uid()] = { name, unit, expected, received, cost, note: field(f, 'note'), icon: '🍈' }; recv.paid = null; close(); renderPage() }) } catch (e) { notify(e.message, true) } },
+      editReceiptLine(id) { try { requireAdmin(); let l = recv.items[id]; check(l, 'Chọn số lượng trước.'); modal('Chi tiết dòng nhập', input('name', 'Tên trái cây', l.name) + select('unit', 'Đơn vị', db.config.units, l.unit) + qtyInput('expected', 'SL dự kiến', l.expected) + qtyInput('received', 'SL thực nhận', l.received) + moneyInput('cost', 'Giá nhập', l.cost) + textarea('note', 'Ghi chú', l.note), 'Áp dụng', f => { requireAdmin(); let unit = field(f, 'unit'), name = field(f, 'name').trim(), ex = getQ(f, 'expected'), q = getQ(f, 'received'), c = getM(f, 'cost'); check(name && validQty(ex, unit, true) && validQty(q, unit) && validMoney(c), 'Thông tin sai.'); Object.assign(l, { name, unit, expected: ex, received: q, cost: c, note: field(f, 'note') }); recv.paid = null; close(); renderPage() }) } catch (e) { notify(e.message, true) } },
+      recvTotalEdit(v) { try { requireAdmin(); let desired = vnMoney(v), ls = recLines(), total = recTotal(); check(ls.length && validMoney(desired), 'Tổng nhập không hợp lệ'); if (desired === total) return; const alloc = allocate(ls.map(l => ({ quantity: l.received, price: l.cost })), Math.min(desired, total)); if (desired > total) throw Error('Muốn tăng tổng, hãy chỉnh giá nhập từng dòng.'); let costs = ls.map((l, i) => Math.round(alloc[i] / l.received)); check(ls.reduce((a, l, i) => a + Math.round(l.received * costs[i]), 0) === desired, 'Không thể quy đổi đúng giá nhập nguyên đồng. Hãy sửa từng dòng.'); ls.forEach((l, i) => recv.items[l.id].cost = costs[i]); recv.paid = null; renderPage() } catch (e) { notify(e.message, true); renderPage() } },
+      recvMethod(v) { recv.method = v; if (v === 'Ghi nợ') recv.paid = 0; else recv.paid = null; renderPage() },
+      saveReceipt() {
+        try {
+          requireAdmin(); let ls = recLines(), t = recTotal(); check(ls.length && sup(recv.supplier), 'Cần chủ vườn và ít nhất một dòng.'); let h = '<div class="noteBox">Phiếu nhập chỉ tạo dòng chờ phân loại; chưa tăng tồn có thể bán.</div><div class="card stack"><div class="spread"><span>Tổng phiếu</span><b>' + money(t) + '</b></div>' + ls.map(l => '<div class="spread"><span>' + esc(l.name) + ' · ' + qty(l.received) + ' ' + esc(l.unit) + '</span><b>' + money(l.received * l.cost) + '</b></div>').join('') + '</div>' + moneyInput('paid', 'Số đã trả', recv.paid ?? t) + methodSelect(recv.method === 'Ghi nợ' ? 'Tiền mặt' : recv.method) + textarea('note', 'Ghi chú phiếu'); modal('Xác nhận phiếu nhập', h, 'Lưu phiếu nhập', f => write('receiveGoods', {
+            supplier: recv.supplier, date: recv.date, paid: getM(f, 'paid'), method: field(f, 'method'), note: field(f, 'note'),
+            lines: ls.map(({ name, unit, expected, received, cost, note }) => ({ name, unit, expected, received, cost, note }))
+          }, () => { recv.items = {}; recv.paid = null; receiptTab = 'class' }))
+        } catch (e) { notify(e.message, true) }
+      },
+      classify(id) {
+        try {
+          requireAdmin(); let r = db.receipts.find(x => x.line === id); check(r && r.pending > 0, 'Không còn lượng chờ phân loại'); let groups = [['', '', r.pending, 0]];
+          modal('Phân loại ' + r.name, '<div class="noteBox">' + esc(r.line) + ' · Còn chờ: <b>' + qty(r.pending) + ' ' + esc(r.unit) + '</b></div><div class="grid3"><div class="metric">Phân loại<strong id="clsSum">0</strong></div><div class="metric">Hao hụt<strong id="clsLoss">0</strong></div><div class="metric">Còn lại<strong id="clsRemain">' + qty(r.pending) + '</strong></div></div><div id="clsCombos" class="combos"></div>' + btn('＋ Thêm tổ hợp', 'addCombo()', 'secondary') + qtyInput('loss', 'Hao hụt / loại bỏ', 0) + textarea('note', 'Ghi chú'), 'Lưu phân loại vào kho', f => { requireAdmin(); let rows = [...$('clsCombos').querySelectorAll('.combo')].map(el => ({ size: el.querySelector('[data-k=size]').value, color: el.querySelector('[data-k=color]').value, quantity: vnNumber(el.querySelector('[data-k=quantity]').value), price: vnMoney(el.querySelector('[data-k=price]').value) })); check(rows.every(l => validQty(l.quantity, r.unit, true)), 'Số lượng phân loại không hợp lệ'); rows = rows.filter(l => l.quantity > 0); return write('classifyGoods', { line: id, lines: rows, loss: getQ(f, 'loss'), note: field(f, 'note') }) });
+          App.clsCtx = r; groups.forEach(a => App.addCombo(a)); App.clsUpdate();
+          $('sheetForm').oninput = () => { if ($('clsCombos')) App.clsUpdate() };
+        } catch (e) { notify(e.message, true) }
+      },
+      addCombo(a = ['', '', 0, 0]) { let e = document.createElement('div'); e.className = 'combo stack'; e.innerHTML = '<div class="fieldrow"><label>Cỡ<input data-k="size" value="' + esc(a[0]) + '"></label><label>Mẫu<input data-k="color" value="' + esc(a[1]) + '"></label></div><div class="fieldrow"><label>Số lượng<input data-k="quantity" inputmode="decimal" value="' + qty(a[2]) + '"></label><label>Giá bán (đ)<input data-k="price" inputmode="numeric" value="' + plainMoney(a[3]) + '"></label></div><button type="button" class="danger" onclick="this.closest(\'.combo\').remove();App.clsUpdate()">Xóa tổ hợp</button>'; $('clsCombos').append(e); App.clsUpdate() },
+      clsUpdate() { if (!$('clsCombos') || !App.clsCtx) return; let q = [...$('clsCombos').querySelectorAll('[data-k=quantity]')].reduce((a, e) => a + (vnNumber(e.value) || 0), 0); let loss = getQ($('sheetForm'), 'loss'), rem = round3(App.clsCtx.pending - q - loss); $('clsSum').textContent = qty(q); $('clsLoss').textContent = qty(loss); $('clsRemain').textContent = qty(rem); let err = $('formError'); err.classList.toggle('show', rem < 0); err.textContent = rem < 0 ? 'Tổng phân loại + hao hụt vượt lượng còn chờ.' : ''; $('submitBtn').disabled = rem < 0 },
+      orderFilter(v) { statusFilter = v; renderPage() },
+      detail(id) { selectedOrder = id; App.go('order') },
+      delivery(id, action) {
+        let o = ord(id); if (!o) return; try {
+          if (action === 'Đang giao') { check(o.status === 'Chờ giao', 'Chỉ đơn chờ giao được bàn giao.'); modal('Bắt đầu giao', input('courier', 'Người giao *', o.delivery?.courier || '', 'required'), 'Bàn giao hàng', f => write('changeDelivery', { order: id, action, courier: field(f, 'courier') })); return }
+          if (action === 'Giao thất bại' || action === 'Chờ giao') return write('changeDelivery', { order: id, action });
+          if (action === 'Đã giao') { check(o.status === 'Đang giao', 'Chỉ giao sau bàn giao.'); modal('Xác nhận đã giao ' + id, '<div class="noteBox">Còn phải thu ' + money(orderBalance(o)) + '</div>' + moneyInput('paid', 'Số tiền thực thu', orderBalance(o)) + methodSelect(), 'Hoàn tất giao hàng', f => write('changeDelivery', { order: id, action, paid: getM(f, 'paid'), method: field(f, 'method') })); return }
+          if (action === 'Nhận lại hàng') {
+            check(o.status === 'Chờ xử lý', 'Đơn chưa giao thất bại.'); let h = '<div class="noteBox">Nhận thực tế từng dòng. Hàng hư cần PIN Chủ vựa; không tự cộng kho.</div>' + o.lines.map((l, i) => '<div class="card stack"><div><b>' + esc(l.name) + '</b><p class="muted">' + esc(l.id) + ' · Ngoài kho: ' + qty(l.outside) + ' ' + esc(l.unit) + '</p></div><div class="fieldrow">' + qtyInput('received' + i, 'Thực nhận', l.outside) + qtyInput('sellable' + i, 'Bán lại được', l.outside) + '</div>' + (isAdmin() ? select('reason' + i, 'Lý do hư', db.config.losses) + input('note' + i, 'Ghi chú') : '') + '</div>').join('');
+            modal('Nhận lại hàng ' + id, h, 'Xác nhận nhận lại', f => { let a = o.lines.map((l, i) => ({ l, q: getQ(f, 'received' + i), sell: getQ(f, 'sellable' + i), reason: field(f, 'reason' + i), note: field(f, 'note' + i) })); a.forEach(x => { check(validQty(x.q, x.l.unit, true) && validQty(x.sell, x.l.unit, true) && x.q <= x.l.outside && x.sell <= x.q, 'Số lượng nhận lại không hợp lệ.'); if (x.q > x.sell) { requireAdmin(); check(x.reason, 'Cần lý do hàng hư.') } }); check(a.some(x => x.q > 0), 'Chưa nhận hàng.'); return write('changeDelivery', { order: id, action, returns: a.filter(x => x.q > 0).map(x => ({ line: x.l.id, quantity: x.q, sellable: x.sell, reason: x.reason, note: x.note })) }) }); return
+          }
+          if (action === 'Đã hủy') { requireAdmin(); check(['Chờ giao', 'Chờ xử lý'].includes(o.status), 'Không thể hủy trạng thái này.'); const outside = o.lines.reduce((a, l) => a + l.outside, 0); modal('Hủy đơn ' + id, '<div class="noteBox">Đã thu: ' + money(o.paid) + ' · Hàng ngoài kho: ' + qty(outside) + '</div>' + (outside ? '<label class="row"><input name="loss" type="checkbox"> Xác nhận phần hàng còn ngoài kho bị mất/hư</label>' : '') + textarea('reason', 'Lý do hủy *') + methodSelect(), 'Xác nhận hủy đơn', f => write('changeDelivery', { order: id, action, note: field(f, 'reason'), confirmLoss: !!f.elements.loss?.checked, method: field(f, 'method') })); return }
+        } catch (e) { notify(e.message, true) }
+      },
+      returnSale(id) { try { requireAdmin(); let o = ord(id); check(o.status === 'Hoàn tất' && o.type === 'Bán hàng', 'Chỉ trả hàng từ đơn hoàn tất.'); let h = select('line', 'Dòng bán', o.lines.map(l => [l.id, l.name + ' · còn ' + qty(l.quantity - l.returned) + ' ' + l.unit])) + qtyInput('quantity', 'Số trả') + moneyInput('amount', 'Giá trị trả') + moneyInput('refund', 'Tiền hoàn ngay') + methodSelect() + '<label class="row"><input name="restock" type="checkbox" checked> Hàng bán lại được</label>' + textarea('note', 'Lý do *'); modal('Trả hàng ' + id, h, 'Xác nhận trả hàng', f => write('returnSale', { ...payment(f), order: id, quantity: getQ(f, 'quantity'), refund: getM(f, 'refund'), restock: f.elements.restock.checked })) } catch (e) { notify(e.message, true) } },
+      orderNote(id) { try { requireAdmin(); let o = ord(id); modal('Sửa ghi chú', textarea('note', 'Ghi chú', o.note), 'Lưu', f => write('updateOrderNote', { order: id, previousNote: o.note, note: field(f, 'note') })) } catch (e) { notify(e.message, true) } },
+      financeTab(v) { financeTab = v; renderPage() }, settleCustomer(id = null, refund = false) { try { requireAdmin(); let eligible = db.orders.filter(o => o.status === 'Hoàn tất' && o.type === 'Bán hàng' && o.customer && (refund ? orderBalance(o) < 0 : orderBalance(o) > 0) && (!id || o.customer === id)); check(eligible.length, 'Không có đơn cần ' + (refund ? 'hoàn tiền.' : 'thu nợ.')); modal(refund ? 'Hoàn tiền khách' : 'Thu nợ khách', select('order', 'Chọn đơn', eligible.map(o => [o.id, o.id + ' · ' + orderName(o) + ' · ' + money(Math.abs(orderBalance(o)))])) + moneyInput('amount', 'Số tiền', Math.abs(orderBalance(eligible[0]))) + methodSelect() + textarea('note', 'Ghi chú'), 'Xác nhận', f => write(refund ? 'refundCustomer' : 'collectDebt', payment(f))) } catch (e) { notify(e.message, true) } },
+      paySupplier(id = null) { try { requireAdmin(); let s = id ? sup(id) : db.suppliers.find(s => s.debt !== 0); check(s, 'Không có công nợ chủ vườn.'); modal('Thanh toán chủ vườn', select('supplier', 'Chủ vườn', optionsSupplier(), s.id) + moneyInput('amount', 'Số tiền', Math.abs(s.debt)) + methodSelect() + textarea('note', 'Ghi chú'), 'Xác nhận', f => write('supplierPayment', payment(f))) } catch (e) { notify(e.message, true) } },
+      expense() { try { requireAdmin(); modal('Ghi chi phí', select('type', 'Nhóm chi phí', db.config.expenses) + moneyInput('amount', 'Chi phí phát sinh') + moneyInput('paid', 'Số tiền thực trả') + methodSelect() + input('reference', 'Tham chiếu') + textarea('note', 'Nội dung chi'), 'Lưu chi phí', f => write('recordExpense', { ...payment(f), paid: getM(f, 'paid') })) } catch (e) { notify(e.message, true) } },
+      payExpense(id = null) { try { requireAdmin(); let list = db.expenses.filter(e => e.paid < e.amount && (!id || e.id === id)); check(list.length, 'Không có chi phí còn nợ.'); modal('Thanh toán chi phí còn nợ', select('expense', 'Khoản chi phí', list.map(e => [e.id, e.type + ' · ' + money(e.amount - e.paid)])) + moneyInput('amount', 'Số tiền trả', list[0].amount - list[0].paid) + methodSelect() + textarea('note', 'Ghi chú'), 'Xác nhận trả', f => write('payExpense', payment(f))) } catch (e) { notify(e.message, true) } },
+      fund() { try { requireAdmin(); modal('Nạp quỹ / Rút quỹ', '<div class="noteBox">Quỹ tiền mặt: ' + (db.cash == null ? esc(db.cashError) : money(db.cash)) + '. Nạp/rút không phải doanh thu hoặc chi phí.</div>' + select('type', 'Loại giao dịch', ['Thu bổ sung quỹ', 'Chi rút quỹ']) + methodSelect() + moneyInput('amount', 'Số tiền') + textarea('note', 'Ghi chú'), 'Xác nhận giao dịch quỹ', f => write('recordFund', payment(f))) } catch (e) { notify(e.message, true) } },
+      reportPeriod(v) { reportPeriod = v; return reload() }, refresh() { return reload() }
+    };
+    function saveSale({ delivery, gift, ...p }) {
+      const lines = totals().lines.map(({ lot, quantity, price, total }) => ({ lot, quantity, price, total, gift: total === 0 && !!gift }));
+      return write('checkout', { ...p, ...delivery, lines }, () => {
+        sale = { customer: '', mode: 'Tại vựa', method: 'Tiền mặt', debt: false, items: {}, target: null };
+        route = 'sales';
+      });
+    }
+    function safeButton(t, act, cls = '') { return '<button type="button" class="' + esc(cls) + '" onclick="' + esc('App.' + act) + '">' + t + '</button>' }
+    const b = safeButton; const arg = v => JSON.stringify(String(v));
+    const chip = (t, v, active, fn) => b(esc(t), fn + '(' + arg(v) + ')', active ? 'active' : '');
+    const search = (p = 'Tìm trái cây, mã lô…') => '<input id="qSearch" type="search" placeholder="' + esc(p) + '" value="' + esc(filter) + '" oninput="App.search(this.value)" autocomplete="off">';
+    const section = (t, body) => '<section class="stack"><h2>' + esc(t) + '</h2>' + body + '</section>';
+    const lockView = (t) => '<div class="card block stack"><div class="icon">🔒</div><h2>' + esc(t) + '</h2><p class="muted">Chế độ Nhân viên không truy cập dữ liệu quản lý. Mở PIN Chủ vựa để tiếp tục.</p>' + b('Mở khóa Chủ vựa', 'role()', 'primary') + '</div>';
+    const labelStock = p => '<span class="tag ' + (available(p) === 0 ? '' : available(p) <= 10 ? 'warn' : 'ok') + '">' + (available(p) === 0 ? 'Hết hàng' : available(p) <= 10 ? 'Sắp hết' : 'Còn hàng') + '</span>';
+    function render() {
+      if (['receive', 'classify', 'finance', 'reports'].includes(route) && !isAdmin()) { $('top').innerHTML = headerHtml(); } else $('top').innerHTML = headerHtml();
+      const navs = [['dash', '⌂', 'Tổng quan'], ['stock', '▤', 'Kho hàng'], ['sales', '🛒', 'Bán hàng'], ['orders', '▣', 'Đơn hàng'], ['more', '☰', 'Thêm']];
+      const active = ['order'].includes(route) ? 'orders' : ['receive', 'classify', 'contacts', 'finance', 'reports', 'pin'].includes(route) ? 'more' : route;
+      $('nav').innerHTML = '<div class="navInner">' + navs.map(([k, i, t]) => '<button type="button" class="' + (active === k ? 'active ' : '') + (k === 'sales' ? 'pos' : '') + '" onclick="' + esc('App.go(' + arg(k) + ')') + '"><span>' + i + '</span>' + t + '</button>').join('') + '</div>';
+      renderPage();
+    }
+    function headerHtml() { return '<div class="topInner"><div class="row">' + (route === 'sales' || route === 'dash' || route === 'stock' || route === 'orders' || route === 'more' ? ' <div class="icon" style="width:36px;height:36px;font-size:20px">🍃</div>' : b('‹', 'go("more")', 'link')) + '<div><h1>' + esc(titleMap[route]) + '</h1><div class="brand">VỰA TRÁI CÂY</div></div></div><div class="row">' + b(isAdmin() ? '🔓 Chủ vựa' : '🔒 Nhân viên', 'role()', 'role') + '</div></div>' }
+    function renderPage(focus = false) {
+      let pos = focus && document.activeElement?.id === 'qSearch' ? document.activeElement.selectionStart : null;
+      let html = '';
+      $('cartBar').hidden = true; $('page').classList.toggle('cartPage', route === 'sales' || route === 'receive' && isAdmin() && receiptTab === 'new');
+      const views = { dash: dashView, sales: salesView, receive: receiveView, classify: classifyView, stock: stockView, orders: ordersView, order: detailView, contacts: contactsView, finance: financeView, reports: reportView, more: moreView, pin: pinView };
+      html = views[route](); $('page').innerHTML = '<div class="stack">' + html + '</div>';
+      if (pos !== null && $('qSearch')) { $('qSearch').focus(); $('qSearch').setSelectionRange(pos, pos) }
+    }
+    function dashView() {
+      const waiting = db.orders.filter(o => o.status === 'Chờ giao').length, sorting = db.receipts.filter(r => r.pending > 0).length, low = db.products.filter(p => available(p) > 0 && available(p) <= 10).length;
+      let h = '<div class="spread"><div><h2>Vựa Trái Cây</h2><span class="muted">' + vnDate(today()) + '</span></div>' + b('⟳ Làm mới', 'refresh()', 'link') + '</div>';
+      if (isAdmin()) h += '<div class="hero stack"><div class="spread"><span>Doanh thu hôm nay</span><span class="heroicon">↗</span></div><div class="big">' + money(db.stats.sales) + '</div><span class="muted">' + db.stats.count + ' đơn hoàn tất</span></div><div class="grid2"><div class="card"><small>Khách còn nợ</small><h2 class="warning">' + money(db.customers.reduce((a, c) => a + Math.max(0, debt(c)), 0)) + '</h2></div><div class="card"><small>Nợ chủ vườn</small><h2 class="warning">' + money(db.suppliers.reduce((a, c) => a + Math.max(0, c.debt), 0)) + '</h2></div></div>';
+      else h += '<div class="hero stack"><div class="big">Bán hàng nhanh</div><span class="muted">Tồn có thể bán và đơn giao đang xử lý</span>' + b('Mở bán hàng', 'go("sales")', 'primary') + '</div>';
+      h += section('Thao tác nhanh', '<div class="grid' + (isAdmin() ? 4 : 2) + '">' + b('🛒<br>Bán hàng', 'go("sales")', 'secondary') + (isAdmin() ? b('📥<br>Nhập hàng', 'go("receive")', 'secondary') + b('💵<br>Thu nợ', 'settleCustomer()', 'secondary') + b('📦<br>Hao hụt', 'go("stock")', 'secondary') : b('🚚<br>Đơn giao', 'go("orders")', 'secondary')) + '</div>');
+      h += section('Cần xử lý', '<div class="card stack"><div class="spread"><span>Đơn chờ giao</span>' + b(waiting + ' ›', 'go("orders")', 'link') + '</div>' + (isAdmin() ? '<div class="spread"><span>Hàng chờ phân loại</span>' + b(sorting + ' ›', 'go("classify")', 'link') + '</div>' : '') + '<div class="spread"><span>Hàng sắp hết</span>' + b(low + ' ›', 'go("stock")', 'link') + '</div></div>');
+      return h + section('Đơn hàng gần đây', db.orders.filter(o => isAdmin() || !['Hoàn tất', 'Đã hủy'].includes(o.status)).slice(0, 4).map(o => '<div class="card spread"><div><b>' + esc(orderName(o)) + '</b><p class="muted">' + esc(o.id) + '</p></div><div class="right">' + statusTag(o.status) + '<div>' + money(o.total) + '</div></div>' + b('›', 'detail(' + arg(o.id) + ')', 'link') + '</div>').join('') || '<div class="card empty">Chưa có đơn cần xử lý</div>');
+    }
+    function productCard(p, mode = 'sale') {
+      const saleMode = mode === 'sale', l = saleMode ? (sale.items[p.id] || { quantity: 0, price: p.price }) : (recv.items[p.id] || { received: 0, expected: 0, cost: p.cost }), n = saleMode ? l.quantity : l.received, price = saleMode ? l.price : l.cost, amt = saleMode ? (totals().lines.find(x => x.lot === p.id)?.total || 0) : Math.round(n * price), id = arg(p.id);
+      const qfn = saleMode ? 'saleQty' : 'recvQty', vfn = saleMode ? 'saleValue' : 'recvValue', name = saleMode ? 'quantity' : 'received';
+      return '<article class="card product ' + (saleMode && available(p) <= 0 ? 'disabled' : '') + '"><div class="row"><div class="fruit">' + (p.icon || '🍈') + '</div><div class="grow"><div class="title">' + esc(p.name) + ' ' + esc(p.size || '') + '</div>' + labelStock(p) + '</div></div><div class="extra">' + (saleMode ? 'Có thể bán: ' + qty(available(p)) + ' ' + esc(p.unit) + ' · ' + esc(p.id) + '<br>' + esc(p.color || '') + ' · ' + esc(p.status) : 'Dự kiến: ' + qty(l.expected || 0) + ' ' + esc(p.unit)) + '</div><div class="value">' + money(amt) + '</div><label>' + (saleMode ? 'Giá bán' : 'Giá nhập') + ' (đ/' + esc(p.unit) + ')<input class="priceInput" inputmode="numeric" value="' + plainMoney(price) + '" onchange="' + esc('App.' + vfn + '(' + id + ',' + arg(saleMode ? 'price' : 'cost') + ',this.value)') + '"></label><label>' + (saleMode ? 'Số lượng' : 'Thực nhận') + ' (' + esc(p.unit) + ')</label><div class="stepper">' + b('−', qfn + '(' + id + ',-' + (p.unit === 'kg' ? 10 : 1) + ')') + '<input aria-label="Số lượng ' + esc(p.name) + '" value="' + qty(n) + '" inputmode="decimal" onchange="' + esc('App.' + vfn + '(' + id + ',' + arg(name) + ',this.value)') + '">' + b('+', qfn + '(' + id + ',' + (p.unit === 'kg' ? 10 : 1) + ')') + '</div>' + (!saleMode && n > 0 ? b('SL dự kiến / đơn vị / ghi chú', 'editReceiptLine(' + id + ')', 'link') : '') + '</article>';
+    }
+    function salesView() {
+      let ts = totals(), products = sortProducts().filter(p => getMatch(p) && (category === 'Tất cả' || p.name.includes(category))); let cats = ['Tất cả', ...new Set(db.products.map(p => p.name))];
+      $('cartBar').hidden = false; $('cartBar').innerHTML = '<div class="cartInner"><div class="row">' + ['Tiền mặt', 'Chuyển khoản', 'Ghi nợ'].map(x => b(esc(x), 'saleMethod(' + arg(x) + ')', (sale.debt ? x === 'Ghi nợ' : sale.method === x) ? 'secondary' : '')).join('') + '</div><div class="spread"><span><b>' + ts.lines.length + ' món</b><br><small>' + qty(ts.lines.filter(l => l.product.unit === 'kg').reduce((a, l) => a + l.quantity, 0)) + ' kg' + (ts.lines.some(l => l.product.unit !== 'kg') ? ' + đơn vị khác' : '') + '</small></span><label class="grow" style="max-width:200px">Tiền hàng (có thể sửa)<input aria-label="Tổng tiền hàng" id="saleTotal" inputmode="numeric" value="' + plainMoney(ts.total) + '" onchange="App.saleTotal(this.value)"></label>' + b(sale.mode === 'Giao hàng' ? 'Tạo đơn giao' : 'Thu tiền', 'checkout()', 'primary') + '</div>' + (ts.discount ? '<small class="warning">Đã giảm ' + money(ts.discount) + ' theo tỷ lệ từng dòng</small>' : '') + '</div>';
+      return '<div class="card stack"><div class="spread">' + b('👤 ' + esc(cust(sale.customer)?.name || 'Khách lẻ') + ' ▾', 'chooseCustomer()') + b('Xóa giỏ', 'clearSale()', 'link') + '</div><div class="row">' + ['Tại vựa', 'Giao hàng'].map(x => b(esc(x), 'saleMode(' + arg(x) + ')', sale.mode === x ? 'secondary grow' : 'grow')).join('') + '</div></div>' + search() + '<div class="chips">' + cats.map(x => chip(x, x, category === x, 'category')).join('') + '</div><div class="product-grid">' + products.map(p => productCard(p)).join('') + '</div>';
+    }
+    function receiveView() {
+      if (!isAdmin()) return lockView('Nhập hàng dành cho Chủ vựa'); let tabs = '<div class="chips">' + chip('Nhập mới', 'new', receiptTab === 'new', 'recvTab') + chip('Phân loại (' + db.receipts.filter(r => r.pending > 0).length + ')', 'class', receiptTab === 'class', 'recvTab') + '</div>'; if (receiptTab === 'class') return tabs + classifyView(true);
+      let products = sortProducts().filter(p => getMatch(p) && p.stock > 0), existing = Object.keys(recv.items).filter(id => !prod(id)).map(id => ({ id, name: recv.items[id].name, unit: recv.items[id].unit, stock: 0, reserved: 0, cost: recv.items[id].cost, icon: recv.items[id].icon }));
+      const t = recTotal(), paid = recv.paid ?? t, lines = recLines(); $('cartBar').hidden = false; $('cartBar').innerHTML = '<div class="cartInner"><div class="row">' + ['Tiền mặt', 'Chuyển khoản', 'Ghi nợ'].map(x => b(x, 'recvMethod(' + arg(x) + ')', recv.method === x ? 'secondary' : '')).join('') + '</div><div class="spread"><small>' + lines.length + ' món · Đã trả ' + money(paid) + '<br>Còn phải trả ' + money(t - paid) + '</small><label class="grow" style="max-width:160px">Tổng nhập<input aria-label="Tổng tiền nhập" value="' + plainMoney(t) + '" inputmode="numeric" onchange="App.recvTotalEdit(this.value)"></label>' + b('Lưu phiếu nhập', 'saveReceipt()', 'primary') + '</div></div>';
+      return '<div class="card stack"><div class="spread">' + b('Chủ vườn ' + esc(sup(recv.supplier)?.name || 'Chọn') + ' ▾', 'recvSupplier()') + '</div><label>Ngày nhập<input type="date" value="' + esc(recv.date) + '" max="' + today() + '" onchange="App.recvDate(this.value)"></label>' + tabs + '</div><div class="row"><div class="grow">' + search('Tìm trái cây nhập…') + '</div>' + b('＋ Món mới', 'newFruit()', 'primary') + '</div><div class="noteBox">Chỉ nhập phiếu, chưa tăng tồn có thể bán.</div><div class="product-grid">' + [...existing, ...products].map(p => productCard(p, 'receive')).join('') + '</div>';
+    }
+    function classifyView(inside = false) { if (!isAdmin()) return lockView('Phân loại dành cho Chủ vựa'); const list = db.receipts.filter(r => r.pending > 0 && getMatch(r)); return (inside ? '' : '<div class="spread"><h2>Phiếu chờ phân loại</h2>' + b('Tạo phiếu nhập', 'go("receive")', 'secondary') + '</div>') + search('Tìm phiếu nhập, trái cây…') + list.map(r => '<article class="card stack"><div class="spread"><h2>' + esc(r.name) + '</h2><span class="tag warn">Chờ phân loại</span></div><p class="muted">' + esc(sup(r.supplier)?.name || '') + ' · #' + esc(r.line) + ' · ' + vnDate(r.date) + '</p><div class="grid3"><div class="metric"><small>Đã nhập</small><strong>' + qty(r.received) + '</strong></div><div class="metric"><small>Đã loại</small><strong>' + qty(r.classified) + '</strong></div><div class="metric"><small>Còn chờ</small><strong class="warning">' + qty(r.pending) + '</strong></div></div><div class="progress"><i style="width:' + Math.min(100, (r.received - r.pending) / r.received * 100) + '%"></i></div><small>Hao hụt: ' + qty(r.loss) + ' ' + esc(r.unit) + ' · ' + Math.round((r.received - r.pending) / r.received * 100) + '% đã xử lý</small>' + b('Phân loại nhanh', 'classify(' + arg(r.line) + ')', 'primary') + '</article>').join('') + (list.length ? '' : '<div class="card empty">Không có phiếu chờ phân loại</div>') }
+    function stockView() { let filters = ['Tất cả', 'Còn hàng', 'Sắp hết', 'Hết hàng']; let list = sortProducts().filter(p => getMatch(p) && (stockFilter === 'Tất cả' || stockFilter === 'Còn hàng' && available(p) > 0 || stockFilter === 'Sắp hết' && available(p) > 0 && available(p) <= 10 || stockFilter === 'Hết hàng' && available(p) <= 0)); return search('Tìm tên trái cây, mã lô…') + '<div class="chips">' + filters.map(x => chip(x, x, stockFilter === x, 'inventoryFilter')).join('') + '</div>' + list.map(p => '<article class="card stack"><div class="row"><div class="icon">' + p.icon + '</div><div class="grow"><h2>' + esc(p.name) + ' ' + esc(p.size) + '</h2><p class="muted">' + esc(p.id) + ' · ' + money(p.price) + '/' + esc(p.unit) + '</p></div>' + labelStock(p) + '</div><p class="muted">' + statusTag(p.status) + ' ' + esc(p.color || '') + '</p><div class="' + (isAdmin() ? 'grid3' : 'grid2') + '">' + (isAdmin() ? '<div class="metric"><small>Tồn kho</small><strong>' + qty(p.stock) + '</strong></div><div class="metric"><small>Giữ giao</small><strong>' + qty(p.reserved) + '</strong></div>' : '<div class="metric"><small>Đơn vị</small><strong>' + esc(p.unit) + '</strong></div>') + '<div class="metric" style="background:#f0fdf4"><small>Có thể bán</small><strong class="money">' + qty(available(p)) + '</strong></div></div>' + (isAdmin() ? '<div class="muted">Giá vốn: ' + money(p.cost) + '/' + esc(p.unit) + '</div>' : '') + '<div class="actions">' + (available(p) > 0 ? b('Bán ngay', 'sellNow(' + arg(p.id) + ')', 'primary') : '') + (isAdmin() ? b('Đổi giá', 'price(' + arg(p.id) + ')') + b('Hao hụt', 'loss(' + arg(p.id) + ')') + b('Kiểm kê', 'adjust(' + arg(p.id) + ')') : '') + '</div></article>').join('') }
+    function actionButtons(o) { let id = arg(o.id), s = o.status, arr = []; if (s === 'Chờ giao') arr.push(b('Bắt đầu giao', 'delivery(' + id + ',"Đang giao")', 'primary')); if (s === 'Đang giao') arr.push(b('Giao thất bại', 'delivery(' + id + ',"Giao thất bại")', 'danger'), b('Xác nhận đã giao', 'delivery(' + id + ',"Đã giao")', 'primary')); if (s === 'Chờ xử lý') arr.push(b('Nhận lại hàng', 'delivery(' + id + ',"Nhận lại hàng")', 'primary'), b('Giao lại', 'delivery(' + id + ',"Chờ giao")')); if (isAdmin() && ['Chờ giao', 'Chờ xử lý'].includes(s)) arr.push(b('Hủy đơn', 'delivery(' + id + ',"Đã hủy")', 'danger')); if (isAdmin() && s === 'Hoàn tất' && o.type === 'Bán hàng') arr.push(b('Trả hàng', 'returnSale(' + id + ')', 'danger')); return arr.join('') }
+    function ordersView() { let statuses = ['Tất cả', 'Chờ giao', 'Đang giao', 'Chờ xử lý', 'Hoàn tất', 'Đã hủy']; let list = db.orders.filter(o => getMatch({ ...o, customerName: orderName(o) }) && (statusFilter === 'Tất cả' || o.status === statusFilter)); return search('Tìm khách hàng, mã đơn…') + '<div class="chips">' + statuses.map(x => chip(x + ' ' + (x === 'Tất cả' ? db.orders.length : db.orders.filter(o => o.status === x).length), x, statusFilter === x, 'orderFilter')).join('') + '</div>' + list.map(o => '<article class="card order-card"><div class="spread"><div>' + statusTag(o.status) + ' <span class="tag">' + esc(o.mode) + '</span></div><b>' + money(o.total) + '</b></div><div class="spread"><h2>' + esc(orderName(o)) + '</h2>' + b('#' + esc(o.id) + ' ›', 'detail(' + arg(o.id) + ')', 'link') + '</div>' + (o.delivery ? '<p class="muted">' + esc(o.delivery.phone) + ' · ' + esc(o.delivery.address) + '</p><p class="muted">' + esc(String(o.delivery.when || '').replace('T', ' ')) + ' · ' + esc(o.delivery.courier || 'Chưa gán người giao') + '</p>' : '') + (o.balance != null ? '<div class="spread"><span>Cần thu</span><b class="warning">' + money(Math.max(0, orderBalance(o))) + '</b></div>' : '') + (o.status === 'Chờ xử lý' ? '<div class="noteBox">Hàng còn ngoài kho: ' + qty(o.lines.reduce((a, l) => a + l.outside, 0)) + ' (theo dòng đơn)</div>' : '') + '<div class="actions">' + actionButtons(o) + '</div></article>').join('') + (list.length ? '' : '<div class="card empty">Không có đơn phù hợp</div>') }
+    function detailView() { let o = ord(selectedOrder); if (!o) return '<div class="empty">Không tìm thấy đơn</div>'; return '<div class="spread"><h2>Đơn #' + esc(o.id) + '</h2>' + statusTag(o.status) + '</div><div class="card stack"><small>Thời gian tạo: ' + esc(o.created) + '</small><h2>' + esc(orderName(o)) + '</h2><span class="muted">' + esc(cust(o.customer)?.phone || 'Khách lẻ') + '</span></div><div class="card stack"><h2>Danh sách trái cây</h2>' + o.lines.map(l => '<div class="spread"><div><b>' + esc(l.name) + '</b><p class="muted">' + qty(l.quantity) + ' ' + esc(l.unit) + ' × ' + money(l.price) + '</p>' + (o.status === 'Chờ xử lý' ? '<p class="warning mini">Ngoài kho: ' + qty(l.outside) + '</p>' : '') + '</div><b>' + money(l.total) + '</b></div>').join('') + '</div><div class="card stack"><h2>Thanh toán</h2><div class="spread"><span>Tổng đơn</span><b>' + money(o.total) + '</b></div>' + (o.balance != null ? '<div class="spread"><span>Đã thu</span><b>' + money(o.paid) + '</b></div><div class="spread"><span>Còn phải thu</span><b class="warning">' + money(orderBalance(o)) + '</b></div>' : '') + '</div>' + (o.delivery ? '<div class="card stack"><h2>Thông tin giao</h2><p>' + esc(o.delivery.name) + ' · ' + esc(o.delivery.phone) + '</p><p>' + esc(o.delivery.address) + '</p><p class="muted">' + esc(o.delivery.when) + ' · ' + esc(o.delivery.packages) + ' kiện · ' + esc(o.delivery.courier || 'Chưa gán') + '</p></div>' : '') + '<div class="card"><div class="spread"><h2>Ghi chú</h2>' + (isAdmin() ? b('Sửa', 'orderNote(' + arg(o.id) + ')', 'link') : '') + '</div><p class="muted">' + esc(o.note || 'Không có') + '</p></div><div class="actions">' + actionButtons(o) + b('Quay lại', 'go("orders")') + '</div>' }
+    function contactsView() { if (!isAdmin()) contactTab = 'customer'; let isSupplier = contactTab === 'supplier', list = (isSupplier ? db.suppliers : db.customers).filter(getMatch); return '<div class="spread"><h2>' + esc(isSupplier ? 'Chủ vườn' : 'Khách hàng') + '</h2>' + b('＋ Thêm', 'contactNew(' + arg(contactTab) + ')', 'primary') + '</div>' + (isAdmin() ? '<div class="chips">' + chip('Khách hàng', 'customer', !isSupplier, 'contactsTab') + chip('Chủ vườn', 'supplier', isSupplier, 'contactsTab') + '</div>' : '') + search('Tìm tên, số điện thoại…') + list.map(c => '<article class="card stack"><div class="row"><div class="icon">' + esc(c.name.split(' ').at(-1)?.slice(0, 2).toUpperCase() || 'KH') + '</div><div class="grow"><h2>' + esc(c.name) + '</h2><small>' + esc(c.phone) + ' · ' + esc(c.address || '') + '</small></div>' + (c.group ? '<span class="tag">' + esc(c.group) + '</span>' : '') + '</div>' + (isAdmin() ? '<div class="spread"><span>' + (isSupplier ? 'Phải trả / phải thu' : 'Công nợ') + '</span><b class="warning">' + money(isSupplier ? c.debt : debt(c)) + '</b></div>' : '') + '<div class="actions">' + (isSupplier ? isAdmin() ? b('Thanh toán', 'paySupplier(' + arg(c.id) + ')', 'primary') : '' : b('Bán hàng', 'useCustomer(' + arg(c.id) + ')', 'primary') + (isAdmin() && debt(c) > 0 ? b('Thu nợ', 'settleCustomer(' + arg(c.id) + ')') : '') + (isAdmin() && debt(c) < 0 ? b('Hoàn tiền', 'settleCustomer(' + arg(c.id) + ',true)') : '')) + (isAdmin() ? b('Sửa', 'contactEdit(' + arg(contactTab) + ',' + arg(c.id) + ')') : '') + '</div></article>').join('') }
+    App.useCustomer = id => { sale.customer = id; App.go('sales') };
+    function financeView() {
+      if (!isAdmin()) return lockView('Thu chi & công nợ dành cho Chủ vựa'); let tabs = [['customer', 'Khách nợ'], ['supplier', 'Chủ vườn'], ['expense', 'Chi phí'], ['fund', 'Quỹ'], ['history', 'Lịch sử']];
+      let h = '<div class="grid2"><div class="card"><small>Khách còn nợ</small><h2 class="warning">' + money(db.customers.reduce((a, c) => a + Math.max(0, debt(c)), 0)) + '</h2></div><div class="card"><small>Phải trả chủ vườn</small><h2 class="warning">' + money(db.suppliers.reduce((a, c) => a + Math.max(0, c.debt), 0)) + '</h2></div><div class="card"><small>Quỹ tiền mặt</small><h2 class="money">' + (db.cash == null ? esc(db.cashError) : money(db.cash)) + '</h2></div><div class="card"><small>Thu/chi chuyển khoản (tất cả)</small><p>Thu ' + money(db.bankIn) + '</p><p>Chi ' + money(db.bankOut) + '</p></div></div><div class="grid3">' + b('Ghi chi phí', 'expense()', 'secondary') + b('Trả CP nợ', 'payExpense()', 'secondary') + b('Nạp/Rút quỹ', 'fund()', 'secondary') + b('Thu nợ', 'settleCustomer()', 'secondary') + b('Trả/Thu vườn', 'paySupplier()', 'secondary') + b('Hoàn tiền', 'settleCustomer(null,true)', 'secondary') + '</div><div class="chips">' + tabs.map(([k, t]) => chip(t, k, financeTab === k, 'financeTab')).join('') + '</div>';
+      if (financeTab === 'customer') h += db.customers.filter(c => debt(c) !== 0).map(c => '<div class="card spread"><div><h2>' + esc(c.name) + '</h2><small>' + esc(c.phone) + '</small></div><b class="warning">' + money(debt(c)) + '</b>' + b(debt(c) > 0 ? 'Thu nợ' : 'Hoàn tiền', 'settleCustomer(' + arg(c.id) + ',' + (debt(c) < 0) + ')', 'primary') + '</div>').join('') || '<div class="card empty">Không có khách nợ</div>';
+      if (financeTab === 'supplier') h += db.suppliers.map(c => '<div class="card spread"><div><h2>' + esc(c.name) + '</h2><small>' + esc(c.phone) + '</small></div><b class="warning">' + money(c.debt) + '</b>' + b(c.debt < 0 ? 'Thu hoàn' : 'Trả nợ', 'paySupplier(' + arg(c.id) + ')', 'primary') + '</div>').join('');
+      if (financeTab === 'expense') h += db.expenses.map(e => '<div class="card stack"><div class="spread"><h2>' + esc(e.type) + '</h2><b>' + money(e.amount) + '</b></div><small>' + esc(e.note || '') + ' · ' + esc(e.id) + '</small><div class="spread"><span>Đã trả ' + money(e.paid) + '</span><b class="warning">Còn ' + money(e.amount - e.paid) + '</b></div>' + (e.amount > e.paid ? b('Thanh toán chi phí', 'payExpense(' + arg(e.id) + ')', 'primary') : '') + '</div>').join('');
+      if (financeTab === 'fund') h += '<div class="hero"><span>Số dư tiền mặt</span><div class="big">' + (db.cash == null ? esc(db.cashError) : money(db.cash)) + '</div><p class="muted">Không tính vào doanh thu hoặc chi phí</p></div>' + b('Nạp / rút quỹ', 'fund()', 'primary');
+      if (financeTab === 'history' || financeTab === 'fund') { let l = db.transactions.filter(t => financeTab === 'history' || t.type.includes('quỹ')); h += l.map(t => '<div class="card spread"><div><b>' + esc(t.type) + '</b><p class="muted">' + esc(t.date) + ' · ' + esc(t.method) + ' · ' + esc(t.note || '') + '</p></div><b class="' + (t.sign > 0 ? 'money' : 'dangerText') + '">' + (t.sign > 0 ? '+' : '−') + money(t.amount) + '</b></div>').join('') || '<div class="card empty">Chưa có giao dịch</div>'; }
+      return h;
+    }
+    function reportView() {
+      if (!isAdmin()) return lockView('Báo cáo dành cho Chủ vựa');
+      const { revenue: sales, costOfGoods: cost, expenses, losses: loss, profit, orderCount, stockAdjustment } = db.report.summary;
+      let h = '<div class="chips">' + ['Hôm nay', '7 ngày', 'Tháng này'].map(x => chip(x, x, reportPeriod === x, 'reportPeriod')).join('') + '</div><div class="hero stack"><small class="muted">Doanh thu ròng · ' + esc(reportPeriod) + '</small><div class="big">' + money(sales) + '</div><span>' + orderCount + ' đơn hoàn tất</span></div><div class="card stack"><h2>Kết quả kinh doanh</h2>' + [['Doanh thu', sales], ['Giá vốn', cost], ['Chi phí phát sinh', expenses], ['Hao hụt', loss], ['Chênh lệch kho', stockAdjustment], ['Lợi nhuận', profit]].map(([k, v]) => '<div class="spread"><span>' + k + '</span><b class="' + (k === 'Lợi nhuận' ? 'money' : '') + '">' + money(v) + '</b></div>').join('') + '</div><div class="card stack"><h2>Tiền mặt và chuyển khoản</h2><div class="spread"><span>Quỹ tiền mặt</span><b>' + (db.cash == null ? esc(db.cashError) : money(db.cash)) + '</b></div><div class="spread"><span>Thu qua chuyển khoản</span><b>' + money(db.bankIn) + '</b></div><div class="spread"><span>Chi qua chuyển khoản</span><b>' + money(db.bankOut) + '</b></div><small>Không phải số dư tài khoản ngân hàng.</small></div>';
+      return h + section('Trái cây bán chạy', db.report.topProducts.map(p => '<div class="card spread"><b>' + esc(p.name) + '</b><span>' + qty(p.quantity) + ' ' + esc(p.unit) + '</span></div>').join('') || '<div class="empty">Chưa có đơn hoàn tất</div>');
+    }
+    function moreView() {
+      let h = '<div class="card stack"><div class="row"><div class="icon">👤</div><div class="grow"><h2>' + (isAdmin() ? 'Chủ vựa' : 'Nhân viên') + '</h2><small>' + (isAdmin() ? 'Đang mở khóa quản trị' : 'Chế độ bán hàng & giao hàng') + '</small></div>' + b(isAdmin() ? 'Khóa lại' : 'Mở Chủ vựa', 'role()', 'secondary') + '</div></div>';
+      let menuRow = (icon, t, r) => '<div class="spread"><span>' + icon + ' ' + t + '</span>' + b('›', 'go(' + arg(r) + ')', 'link') + '</div>';
+      h += section('Quản lý', '<div class="card stack">' + (isAdmin() ? menuRow('📥', 'Nhập hàng & phân loại', 'receive') : '') + menuRow('👥', 'Khách hàng', 'contacts') + '</div>');
+      if (isAdmin()) h += section('Tài chính', '<div class="card stack">' + menuRow('💵', 'Thu chi & công nợ', 'finance') + menuRow('▥', 'Báo cáo', 'reports') + '</div>');
+      h += section('Hệ thống', '<div class="card stack"><div class="spread"><span>⟳ Làm mới dữ liệu</span>' + b('›', 'refresh()', 'link') + '</div><div class="spread"><span>' + (isAdmin() ? '🔒 Khóa quản trị' : '🔓 Mở Chủ vựa bằng PIN') + '</span>' + b('›', 'role()', 'link') + '</div></div>'); return h;
+    }
+    function pinView() { return '<div class="card block stack"><div class="icon">🔐</div><h2>Mở khóa Chủ vựa</h2><p class="muted">Nhập mã PIN để truy cập chức năng quản lý. 6–8 chữ số. Phiên 15 phút.</p><div class="pinDots" aria-label="' + pinBuffer.length + ' chữ số đã nhập">' + Array.from({ length: 8 }, (_, i) => i < pinBuffer.length ? '●' : '○').join('') + '</div>' + '<div class="keypad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 'Hủy', 0, '⌫'].map(v => b(String(v), 'key(' + arg(v === 'Hủy' ? 'cancel' : v === '⌫' ? 'x' : v) + ')')).join('') + '</div>' + b('Mở khóa', 'key("ok")', 'primary') + '</div>' }
+    setInterval(() => { if (!busy && session.until && !isAdmin()) logout() }, 1000);
+    if (!window.pinSetup) { $('page').textContent = 'Đang tải dữ liệu…'; reload(); }
+  </script>
+</body>
+
+</html>
