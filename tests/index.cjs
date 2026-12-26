@@ -10,13 +10,13 @@ const rows={
 const api=vm.createContext({});
 vm.runInContext(fs.readFileSync('Code.gs','utf8'),api);
 Object.assign(api,{
-  db_:()=>({rows:name=>(rows[name]||[]).map((v,i)=>({v,r:i+2}))}),
+  db_:()=>({map:{'Nhật ký thao tác':{getLastRow:()=>1}},rows:name=>(rows[name]||[]).map((v,i)=>({v,r:i+2}))}),
   dateText_:()=>today,isAdmin_:t=>t==='admin',
   unlockAdmin:pin=>{assert.equal(pin,'126789');return {token:'admin',expires:Date.now()+60000}},
   lockAdmin:()=>({ok:true})
 });
 const elements={},calls=[];
-const element=id=>elements[id]??={hidden:true,addEventListener(){},replaceChildren(){},classList:{toggle(){}}};
+const element=id=>elements[id]??={hidden:true,remove(){},addEventListener(){},replaceChildren(){},classList:{toggle(){},add(){}}};
 const google={script:{run:{withSuccessHandler(ok){
   return {withFailureHandler(fail){
     return new Proxy({},{get:(_,name)=>payload=>{
@@ -25,7 +25,7 @@ const google={script:{run:{withSuccessHandler(ok){
     }});
   }};
 }}}};
-const ui=vm.createContext({performance,document:{getElementById:element,body:{style:{}}},google,crypto:require('node:crypto'),
+const ui=vm.createContext({performance,navigator:{onLine:true},document:{getElementById:element,body:{style:{}}},google,crypto:require('node:crypto'),
   scrollTo(){},setInterval(){},setTimeout(){},clearTimeout(){}});
 ui.window=ui;
 const run=s=>vm.runInContext(s,ui);
@@ -37,16 +37,30 @@ run(fs.readFileSync('Index.html','utf8').split('<script>')[1].split('</script>')
   assert.equal(run("saleLines().length"),0);
   const checkout=api.checkout;
   api.checkout=()=>{throw Error('Tồn đã thay đổi')};
-  await run("App.saleQty('L',1);App.checkout()");
+  const form=element('sheetForm');
+  form.elements={paid:{value:'100'},method:{value:'Tiền mặt'}};
+  run("App.saleQty('L',1);App.checkout()");
+  assert.equal(calls.some(c=>c.name==='writeWithSnapshot'),false);
+  assert.equal(element('balanceLabel').textContent,'Tiền thối');
+  assert.equal(element('checkoutDebt').textContent,run('money(50)'));
+  form.elements.method.value='Chuyển khoản';
+  assert.throws(()=>run("onSave($('sheetForm'))"),/vượt tổng/);
+  form.elements.method.value='Tiền mặt';
+  run('App.checkoutPaid(false)');
+  assert.equal(element('balanceLabel').textContent,'Còn thiếu');
+  assert.throws(()=>run("onSave($('sheetForm'))"),/chọn khách/);
+  form.elements.paid.value='100';
+  await run("onSave($('sheetForm'))");
   assert.equal(run('saleLines().length'),1);
-  const first=calls.at(-1).payload;
+  const first=calls.at(-1).payload.payload;
+  assert.equal(first.paid,50);
   assert.equal(first.lines[0].total,50);
   api.serial_=()=>1;
-  api.mutate_=(p,fn)=>fn(api.db_(),{add(){},log(){},replay:()=>false});
+  api.mutate_=(p,fn)=>fn(api.db_(),{nextId:()=>'TT1',namedId:()=>"TEST",add(){},log(){},replay:()=>false});
   api.checkout=checkout;
-  await run("App.checkout()");
-  assert.equal(calls.filter(c=>c.name==='checkout').at(-1).payload.token,first.token);
-  assert.equal(run('saleLines().length'),0,element('toast').textContent);
+  await run("onSave($('sheetForm'))");
+  assert.equal(calls.filter(c=>c.name==='writeWithSnapshot').at(-1).payload.payload.token,first.token);
+  assert.equal(run('saleLines().length'),0,element('formError').textContent);
   run('App.role()');
   for(const digit of '126789')await run('App.key('+digit+')');
   await run("App.key('ok')");

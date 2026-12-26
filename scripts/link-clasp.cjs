@@ -11,6 +11,6 @@ if (fs.existsSync(config)) {
     process.exit(1);
   }
 } else {
-  fs.writeFileSync(config, JSON.stringify({scriptId:id, rootDir:'.'}, null, 2) + '\n', {flag:'wx'});
+  fs.writeFileSync(config, JSON.stringify({scriptId:id, rootDir:'.', scriptExtensions:['gs', 'js']}, null, 2) + '\n', {flag:'wx'});
 }
 console.log('Đã lưu liên kết cục bộ. Chưa gửi mã nguồn lên Google.');
