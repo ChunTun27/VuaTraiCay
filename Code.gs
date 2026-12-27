@@ -121,7 +121,10 @@ function doGet(e) {
       .setTitle('PIN Chủ vựa')
       .addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
-  const page=HtmlService.createHtmlOutputFromFile('Index');
+  const length = PropertiesService.getScriptProperties().getProperty('ADMIN_PIN_LENGTH');
+  const pinLength = /^[678]$/.test(length) ? length : '0';
+  const html = HtmlService.createHtmlOutputFromFile('Index').getContent();
+  const page = HtmlService.createHtmlOutput(html.replace('<body>', '<body data-pin-length="' + pinLength + '">'));
   return page.setTitle('Vựa trái cây').addMetaTag('viewport','width=device-width, initial-scale=1, viewport-fit=cover');
 }
 
@@ -1036,17 +1039,23 @@ function snapshotFromDb_(p,db,admin) {
   if (['reports', 'finance'].includes(p.page)) {
     const query = {adminToken: p.adminToken};
     if (p.page === 'reports') {
-      const start = new Date(today + 'T00:00:00Z');
-      if (p.period === '7 ngày') start.setUTCDate(start.getUTCDate() - 6);
-      if (p.period === 'Tháng này') start.setUTCDate(1);
-      query.from = start.toISOString().slice(0, 10);
-      query.to = today;
+      Object.assign(query, reportRange_(today, p));
     }
     const context = adminQuery_(query, db);
     const ledger = transactions_(query, context);
     fund.bankIn = ledger.transferIn;
     fund.bankOut = ledger.transferOut;
-    if (p.page === 'reports') fund.report = reportData_(query, context);
+    if (p.page === 'reports') {
+      const {from, to} = query;
+      const previous = {
+        adminToken: p.adminToken,
+        from: shiftDay_(from, -((Date.parse(to) - Date.parse(from)) / 86400000 + 1)),
+        to: shiftDay_(from, -1)
+      };
+      fund.report = {...reportData_(query, context), from, to,
+        previous: {from: previous.from, to: previous.to,
+          summary: reportData_(previous, adminQuery_(previous, db), true).summary}};
+    }
     else {
       fund.transactions = ledger.transactions;
       fund.expenses = expenseData_(query, context).expenses;
@@ -1136,7 +1145,31 @@ function debtTotals_(snapshot) {
 }
 
 // Tổng hợp doanh thu, giá vốn, chi phí theo kỳ.
-function reportData_(p, context) {
+function shiftDay_(date, offset) {
+  return new Date(Date.parse(date) + offset * 86400000).toISOString().slice(0, 10);
+}
+
+function reportRange_(today, p) {
+  const month = today.slice(0, 7) + '-01';
+  switch (p.period) {
+    case 'Hôm qua': return {from: shiftDay_(today, -1), to: shiftDay_(today, -1)};
+    case '7 ngày': return {from: shiftDay_(today, -6), to: today};
+    case 'Tháng này': return {from: month, to: today};
+    case 'Tháng trước': {
+      const to = shiftDay_(month, -1);
+      return {from: to.slice(0, 7) + '-01', to};
+    }
+    case 'Năm nay': return {from: today.slice(0, 4) + '-01-01', to: today};
+    case 'Tùy chọn': {
+      const days = day_(p.to) - day_(p.from) + 1;
+      must_(days > 0 && days <= 366, 'Chọn khoảng từ 1 đến 366 ngày.');
+      return {from: p.from, to: p.to};
+    }
+    default: return {from: today, to: today};
+  }
+}
+
+function reportData_(p, context, summaryOnly = false) {
   const {db, rows} = context;
   const days = new Map(), orders = new Map(), products = new Map(), customers = new Map();
   const expenses = new Map(), losses = new Map();
@@ -1162,18 +1195,38 @@ function reportData_(p, context) {
     d.revenue += numeric_(v[8]);
     if (v[3]) add(customers, v[3], v[8]);
   }
-  const names = new Map(db.rows('Trái cây').map(({v}) => [v[0], v[3]]));
+  const inventory = new Map();
+  if (!summaryOnly) {
+    for (const {v} of db.rows('Trái cây')) inventory.set(v[0], v);
+  }
+
+  function productLot(id, fallback, unit) {
+    const row = inventory.get(id);
+    const name = row?.[3] || fallback;
+    const key = JSON.stringify([name, unit]);
+    const empty = () => ({quantity: 0, revenue: 0, cost: 0, grossProfit: 0, perKg: null, loss: 0, stock: 0});
+    const item = products.get(key) || {...empty(), name, unit, lots: new Map()};
+    const lot = item.lots.get(id) || {...empty(), id, stock: row ? numeric_(row[11]) : null};
+    item.lots.set(id, lot);
+    products.set(key, item);
+    return [item, lot];
+  }
+
   for (const {v} of db.rows('Lịch sử bán')) {
     const d = orders.get(v[1]);
     if (!d) continue;
     // Hàng trả chỉ đảo giá vốn nếu thực sự nhập lại kho.
-    d.costOfGoods += lineCost_(v[10], v[9]);
-    const name = names.get(v[2]) || v[3], unit = v[4];
-    const key = JSON.stringify([name, unit]);
-    const item = products.get(key) || {name, unit, quantity: 0, revenue: 0};
-    item.quantity = round3_(item.quantity + (v[11] ? -1 : 1) * numeric_(v[5]));
-    item.revenue += numeric_(v[8]);
-    products.set(key, item);
+    const cost = lineCost_(v[10], v[9]);
+    d.costOfGoods += cost;
+    if (summaryOnly) continue;
+    const unit = v[4];
+    for (const entry of productLot(v[2], v[3], unit)) {
+      entry.quantity = round3_(entry.quantity + (v[11] ? -1 : 1) * numeric_(v[5]));
+      entry.revenue += numeric_(v[8]);
+      entry.cost += cost;
+      entry.grossProfit = entry.revenue - entry.cost;
+      entry.perKg = unit === 'kg' && entry.quantity > 0 ? entry.grossProfit / entry.quantity : null;
+    }
   }
   for (const x of expenses_(rows)) {
     daily(x.date).expenses += x.amount;
@@ -1183,6 +1236,9 @@ function reportData_(p, context) {
   for (const x of history.losses) {
     daily(x.date).losses += x.amount;
     add(losses, x.reason, x.amount);
+    if (inventory.has(x.source)) {
+      for (const entry of productLot(x.source, x.source, x.unit)) entry.loss += x.amount;
+    }
   }
   for (const x of history.adjustments) {
     // Giá trị kho có dấu, tiền được chủ vườn hoàn bù cho giá vốn xuất trả.
@@ -1195,6 +1251,12 @@ function reportData_(p, context) {
     for (const key of Object.keys(summary)) summary[key] += d[key];
   }
 
+  if (summaryOnly) return {summary};
+  for (const v of inventory.values()) {
+    const item = products.get(JSON.stringify([v[3], v[6]]));
+    if (item) item.stock = round3_(item.stock + numeric_(v[11]));
+  }
+  for (const item of products.values()) item.lots = [...item.lots.values()];
   const groups = map => [...map].map(([type, amount]) => ({type, amount}));
   const byRevenue = (a, b) => b.revenue - a.revenue;
   const clientNames = new Map(db.rows('Khách hàng').map(({v}) => [v[0], v[1]]));
@@ -1253,6 +1315,7 @@ function unlockAdmin(pin) {
     }
     props.setProperties({
       ['ADMIN_SESSION_' + token]: String(expires),
+      ADMIN_PIN_LENGTH: String(String(pin).length),
       ADMIN_FAILS: '0', ADMIN_BLOCK_UNTIL: '0'
     });
     return {token, expires};
@@ -1307,7 +1370,8 @@ function configureAdminPin(current, pin) {
       if (key === 'ADMIN_SESSION' || key.startsWith('ADMIN_SESSION_')) props.deleteProperty(key);
     }
     props.setProperties({
-      ADMIN_SECRET: secret, ADMIN_PIN_HASH: hash, ADMIN_FAILS: '0', ADMIN_BLOCK_UNTIL: '0'
+      ADMIN_SECRET: secret, ADMIN_PIN_HASH: hash, ADMIN_PIN_LENGTH: String(pin.length),
+      ADMIN_FAILS: '0', ADMIN_BLOCK_UNTIL: '0'
     });
     return true;
   } finally {
@@ -1698,8 +1762,8 @@ function writeWithSnapshot(req = {}) {
   // ACK chỉ xuất hiện khi nghiệp vụ đã commit thật; client khóa thao tác đến khi tải lại.
   if(req.deferSnapshot===true)return {result,page,refreshRequired:true};
   try {
-    const period=['Hôm nay','7 ngày','Tháng này'].includes(req.period)?req.period:'Hôm nay';
-    const snapshot=getSnapshot({adminToken:payload.adminToken,page,period,includeCash:['reports','finance'].includes(page)});
+    const {period, from, to} = req;
+    const snapshot=getSnapshot({adminToken:payload.adminToken,page,period,from,to,includeCash:['reports','finance'].includes(page)});
     return {result,snapshot,page};
   } catch(error) {return {result,refreshError:error.message||'Không tải được snapshot.',page};}
 }
@@ -1923,8 +1987,18 @@ function changeDeliveryTrip(p){return mutate_(p,(db,tx)=>{const event=tx.namedId
   tx.log('Cập nhật chuyến giao',event,current,action,'Chuyến: '+id+' · Đơn: '+[...ids].join(', '));return {id};});}
 
 // Chuyển đơn bán trong ngày thành đơn giao, bảo toàn mã và tiền đã thu.
-function convertToDelivery(p){return mutate_(p,(db,tx)=>{const event=tx.namedId('GC',p.token),id=id_(p.order,'Mã đơn');if(tx.replay(event))return {id,replayed:true};const order=get_(db,'Đơn bán',id),o=order.v,now=serial_(new Date());must_(p.confirmedInStock===true,'Xác nhận hàng vẫn còn tại vựa.');must_(o[4]==='Tại vựa'&&o[5]==='Bán hàng'&&o[12]==='Hoàn tất'&&iso_(o[2]).slice(0,10)===dateText_(new Date()),'Chỉ chuyển đơn bán tại vựa hoàn tất trong ngày.');must_(!find_(db,'Đơn cần giao',id)&&!db.rows('Đơn bán').some(({v})=>v[6]===id),'Đơn đã giao hoặc đã có phiếu trả hàng.');const sales=db.rows('Lịch sử bán').filter(({v})=>v[1]===id),payments=db.rows('Thanh toán').filter(({v})=>v[3]===id);must_(sales.length&&sales.every(({v})=>v[4]==='kg'&&v[10]===v[5]&&!v[11]),'Dòng bán không đủ điều kiện chuyển.');must_(payments.every(({v})=>v[2]==='Thu bán hàng'&&v[4]===o[3]),'Đơn đã thu nợ hoặc hoàn tiền, không được chuyển.');const receiver=req_(p.receiver,'Người nhận'),phone=phone_(p.phone,true),address=req_(p.address,'Địa chỉ giao',300);let customerId=o[3]||str_(p.customer,100),customer;
-  if(o[3])must_(!p.customer||p.customer===o[3],'Không đổi khách hàng của đơn đã bán.');if(!customerId){must_(p.newCustomer===true,'Chọn khách hàng hoặc khách mới.');customerId=tx.nextId('KH');customer=stageContact_(db,tx,{name:receiver,phone,address},false,customerId,true);}else customer=get_(db,'Khách hàng',customerId).v;must_(phone_(String(customer[2]||''),true),'Khách hàng cần SĐT hợp lệ.');
+function convertToDelivery(p){return mutate_(p,(db,tx)=>{const event=tx.namedId('GC',p.token),id=id_(p.order,'Mã đơn');if(tx.replay(event))return {id,replayed:true};const order=get_(db,'Đơn bán',id),o=order.v,now=serial_(new Date());must_(p.confirmedInStock===true,'Xác nhận hàng vẫn còn tại vựa.');must_(o[4]==='Tại vựa'&&o[5]==='Bán hàng'&&o[12]==='Hoàn tất'&&iso_(o[2]).slice(0,10)===dateText_(new Date()),'Chỉ chuyển đơn bán tại vựa hoàn tất trong ngày.');must_(!find_(db,'Đơn cần giao',id)&&!db.rows('Đơn bán').some(({v})=>v[6]===id),'Đơn đã giao hoặc đã có phiếu trả hàng.');const sales=db.rows('Lịch sử bán').filter(({v})=>v[1]===id),payments=db.rows('Thanh toán').filter(({v})=>v[3]===id);must_(sales.length&&sales.every(({v})=>v[4]==='kg'&&v[10]===v[5]&&!v[11]),'Dòng bán không đủ điều kiện chuyển.');must_(payments.every(({v})=>v[2]==='Thu bán hàng'&&v[4]===o[3]),'Đơn đã thu nợ hoặc hoàn tiền, không được chuyển.');const phone = phone_(p.phone, true), address = req_(p.address, 'Địa chỉ giao', 300);
+  let customerId = o[3] || str_(p.customer, 100), customer;
+  if (o[3]) must_(!p.customer || p.customer === o[3], 'Không đổi khách hàng của đơn đã bán.');
+  if (!customerId) {
+    must_(p.newCustomer === true, 'Chọn khách hàng hoặc khách mới.');
+    customerId = tx.nextId('KH');
+    customer = stageContact_(db, tx, {name: p.receiver, phone, address}, false, customerId, true);
+  } else {
+    customer = get_(db, 'Khách hàng', customerId).v;
+  }
+  phone_(String(customer[2] || ''), true);
+  const receiver = str_(p.receiver) || customer[1] || 'Khách lẻ';
   // Khôi phục xuất kho cũ và giữ cùng kg cho đơn; tồn khả dụng không tăng.
   tx.set('Đơn bán',order.r,3,['',customerId,'Giao hàng']);tx.set('Đơn bán',order.r,13,['Chờ giao']);sales.forEach(({r,v},i)=>{tx.set('Lịch sử bán',r,11,[0]);tx.add('Chi tiết giao',[[1,[childId_(event,i+1),'',id,v[0],v[2],'INIT',v[5],now,'','']]]);});
   if(!o[3])payments.forEach(x=>tx.set('Thanh toán',x.r,5,[customerId]));
@@ -1934,7 +2008,7 @@ function cancelManagedDelivery_(db,tx,event,p,order){requireAdmin_(p.adminToken)
 
 function stageContact_(db, tx, p, supplier, id, forDelivery = false) {
   const n = supplier ? 'Chủ vườn' : 'Khách hàng';
-  const name = req_(p.name, 'Tên');
+  const name = forDelivery ? (str_(p.name) || 'Khách lẻ') : req_(p.name, 'Tên');
   const phone = phone_(p.phone, forDelivery);
   const address = forDelivery ? req_(p.address, 'Địa chỉ giao', 300) : str_(p.address, 300);
   const base = [id, name, phone, address], phoneKey = phoneKey_(phone);
@@ -2139,7 +2213,7 @@ function checkout(p) {
     must_(customer || (paid === total && !shipping),
       'Đơn nợ hoặc giao hàng phải chọn/tạo khách hàng.');
     if (paid < total || shipping) {
-      req_(customer[1], 'Tên khách hàng');
+      if (!shipping) req_(customer[1], 'Tên khách hàng');
       phone_(String(customer[2] || ''), true);
     }
     const due = p.due ? day_(p.due, true) : '';
@@ -2151,7 +2225,7 @@ function checkout(p) {
     parsed.forEach((l,i)=>{const line=childId_(id,i+1);tx.add('Lịch sử bán',[[1,[line,id,l.product.id,display_(l.product),'kg',l.q,l.price,l.discount,l.amount,l.product.cost,shipping?0:l.q,'']]]);if(shipping)tx.add('Chi tiết giao',[[1,[id+'-R'+String(i+1).padStart(2,'0'),'',id,line,l.product.id,'INIT',l.q,now,'','']]]);});
 
     if (shipping) {
-      const receiver = req_(p.receiver || customer[1], 'Người nhận');
+      const receiver = str_(p.receiver) || customer[1] || 'Khách lẻ';
       const phone = phone_(p.phone || String(customer[2] || ''), true);
       const addr = req_(p.address || customer[3], 'Địa chỉ giao', 300);
       tx.add('Đơn cần giao', [[1, [id, receiver, phone, addr,
@@ -2501,12 +2575,19 @@ function refundCustomer(p) {
   return settleCustomer_(p, true);
 }
 
-// Ghi trả nợ hoặc thu hoàn từ chủ vườn.
-function supplierPayment(p) {
+// Kiểm tra quyền và mã giao dịch trước khi ghi thanh toán quản trị.
+function adminPayment_(p, applyPayment) {
   return mutate_(p, (db, tx) => {
     requireAdmin_(p.adminToken);
     const id = tx.namedId('TT', p.token);
     if (tx.replay(id, find_(db, 'Thanh toán', id))) return {id, replayed: true};
+    return applyPayment(db, tx, id);
+  });
+}
+
+// Ghi trả nợ hoặc thu hoàn từ chủ vườn.
+function supplierPayment(p) {
+  return adminPayment_(p, (db, tx, id) => {
     const s = get_(db, 'Chủ vườn', p.supplier).v;
     const debt = numeric_(s[4]);
     const amount = money_(p.amount);
@@ -2545,10 +2626,7 @@ function recordExpense(p) {
 
 // Thanh toán khoản chi phí còn thiếu.
 function payExpense(p) {
-  return mutate_(p, (db, tx) => {
-    requireAdmin_(p.adminToken);
-    const id = tx.namedId('TT', p.token);
-    if (tx.replay(id, find_(db, 'Thanh toán', id))) return {id, replayed: true};
+  return adminPayment_(p, (db, tx, id) => {
     const expense = get_(db, 'Chi phí', id_(p.expense, 'Mã chi phí')).v;
     const paid = db.rows('Thanh toán').filter(({v}) =>
       v[2] === 'Chi phí vận hành' && v[3] === expense[0])
@@ -2563,10 +2641,7 @@ function payExpense(p) {
 
 // Ghi bổ sung hoặc rút quỹ, không tính vào doanh thu.
 function recordFund(p) {
-  return mutate_(p, (db, tx) => {
-    requireAdmin_(p.adminToken);
-    const id = tx.namedId('TT', p.token);
-    if (tx.replay(id, find_(db, 'Thanh toán', id))) return {id, replayed: true};
+  return adminPayment_(p, (db, tx, id) => {
     const type = one_(p.type, ['Thu bổ sung quỹ', 'Chi rút quỹ'], 'Loại giao dịch quỹ');
     const amount = money_(p.amount), note = req_(p.note, 'Lý do', 400);
     must_(amount > 0, 'Số tiền phải lớn hơn 0.');

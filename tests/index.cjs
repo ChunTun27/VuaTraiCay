@@ -62,8 +62,7 @@ run(fs.readFileSync('Index.html','utf8').split('<script>')[1].split('</script>')
   assert.equal(calls.filter(c=>c.name==='writeWithSnapshot').at(-1).payload.payload.token,first.token);
   assert.equal(run('saleLines().length'),0,element('formError').textContent);
   run('App.role()');
-  for(const digit of '126789')await run('App.key('+digit+')');
-  await run("App.key('ok')");
+  await run("App.unlock('126789')");
   assert.equal(run("prod('L').cost"),10);
   for(const page of ['dash','receive','orders','stock','more','contacts','finance','reports']){
     await run('App.go("'+page+'")');

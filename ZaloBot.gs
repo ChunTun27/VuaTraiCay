@@ -124,7 +124,7 @@ function zbEvent_(data) {
 // Hạn mức cứng: một lượt gọi sendMessage là một tin, kể cả lỗi/timeout.
 function zaloApi_(method, data = {}) {
   zbCheck_(
-    ['getMe', 'getUpdates', 'getWebhookInfo', 'sendMessage'].includes(method),
+    ['getMe', 'getUpdates', 'getWebhookInfo', 'setWebhook', 'testWebhook', 'deleteWebhook', 'sendMessage'].includes(method),
     'API không được phép.'
   );
   const token = zbProps_().getProperty('ZALO_BOT_TOKEN');
@@ -844,7 +844,9 @@ function zbRead_(text, s, role) {
   }
   if (n === 'don giao hom nay' || n === 'don can giao') return zbDeliveryText_(zbDeliveryList_(s));
   if (n === 'nhac giao') return zbDeliveryText_(zbDeliveryList_(s, true));
-  if ((m = n.match(/^khach\s+(.+)$/))) {
+  // Câu mua hàng không phải truy vấn tên khách.
+  const isSaleRequest = /\s+(?:mua|lay|dat)\s+\d+(?:[.,]\d{1,3})?\s*kg\s+\S/.test(n);
+  if (!isSaleRequest && (m = n.match(/^khach\s+(.+)$/))) {
     const c = zbCustomer_(s, m[1]);
     return c.id + ' · ' + c.name + '\n' + c.phone + ' · ' + c.address;
   }
@@ -1105,7 +1107,7 @@ function zbLease_() {
   return zbLock_((p) => {
     const now = Date.now(),
       lease = Number(p.getProperty('ZB_LEASE') || 0);
-    if (lease > now) return false;
+    if (lease > now || p.getProperty('WH_MAIN_ACTIVE') === '1' || p.getProperty('WH_MAIN_SWITCHING') === '1') return false;
     p.setProperty('ZB_LEASE', String(now + 6 * 60000));
     return true;
   });
@@ -1294,6 +1296,7 @@ function zaloDiscover_() {
 }
 function zaloStart_(proof) {
   const p = zbProps_();
+  zbCheck_(p.getProperty('WH_MAIN_ACTIVE') !== '1' && p.getProperty('WH_MAIN_SWITCHING') !== '1', 'Webhook đang bật; không khởi động polling.');
   zbCheck_(
     p.getProperty('ZALO_BOT_TOKEN') && zbIDs_(p.getProperty('ZALO_OWNER_IDS')).length,
     'Cần nhập token và ID Chủ vựa.'
@@ -1332,6 +1335,11 @@ function zaloStop_() {
 // Entry point của trigger; có thể chuyển sang ghép tài khoản hoặc chạy polling.
 function testReceiveZalo() {
   const p = zbProps_();
+  if (p.getProperty('WH_MAIN_SWITCHING') === '1') return;
+  if (p.getProperty('WH_MAIN_ACTIVE') === '1') {
+    if (p.getProperty('ZALO_PAUSED') !== '1') zbWebhookNotifications_();
+    return;
+  }
   if (
     !zbIDs_(p.getProperty('ZALO_OWNER_IDS')).length &&
     p.getProperty('ZALO_PAIR_CODE') &&
@@ -1770,4 +1778,70 @@ function zaloIntegrationTest() {
     'Lộ thông tin quản lý'
   );
   console.log(JSON.stringify({ ok: true, staffSnapshot: true, readOnly: true }));
+}
+
+// Trigger thông báo dùng lease riêng, không giữ khóa khi gửi Zalo.
+function zbWebhookNotifications_() {
+  const acquired = zbLock_(p => {
+    if (p.getProperty('WH_MAIN_ACTIVE') !== '1' || p.getProperty('WH_MAIN_SWITCHING') === '1' ||
+        p.getProperty('ZALO_PAUSED') === '1' || Number(p.getProperty('WH_NOTIFY_LEASE') || 0) > Date.now()) return false;
+    p.setProperty('WH_NOTIFY_LEASE', String(Date.now() + 6 * 60000));
+    return true;
+  });
+  if (!acquired) return;
+  try { zbNotifications_(); }
+  finally { zbLock_(p => p.deleteProperty('WH_NOTIFY_LEASE')); }
+}
+// Chuyển bot chính: chỉ chạy từ editor sau khi Worker đã mở tuyến MAIN.
+function zaloEnableMainWebhook() {
+  const p = zbProps_();
+  const url = 'https://vtc-zalo-relay-test.trungtuanphanag.workers.dev/zalo-main';
+  const secret = p.getProperty('WH_MAIN_ZALO_SECRET');
+  zbCheck_(secret && secret.length >= 32 && p.getProperty('WH_GATE_KEY_MAIN'), 'Chưa cấu hình khóa MAIN.');
+  const info = zaloApi_('getWebhookInfo');
+  const state = zbHookState_(info);
+  if (state === 'configured' && info.result.url === url && p.getProperty('WH_MAIN_ACTIVE') === '1') {
+    const verification = zaloApi_('testWebhook');
+    console.log(JSON.stringify({ok:verification?.ok === true && verification.result?.ok === true, alreadyMain:true, matched:verification.result?.url === url}));
+    return;
+  }
+  zbCheck_(['empty', 'probe'].includes(state), 'Webhook cũ khác hoặc chưa xác minh; dừng để an toàn.');
+  zbLock_(props => {
+    zbCheck_(props.getProperty('ZALO_PAUSED') !== '1', 'Bot đang tạm dừng.');
+    zbCheck_(Number(props.getProperty('ZB_LEASE') || 0) <= Date.now(), 'Polling đang xử lý; chờ kết thúc.');
+    zbCheck_(props.getProperty('WH_MAIN_ACTIVE') !== '1' && props.getProperty('WH_MAIN_SWITCHING') !== '1', 'Đang chuyển chế độ.');
+    props.setProperties({WH_MAIN_SWITCHING:'1', WH_MAIN_ACTIVE:'1'}, false);
+  });
+  let result, after, verified = false;
+  try {
+    result = zaloApi_('setWebhook', {url, secret_token:secret});
+    after = zaloApi_('getWebhookInfo');
+    verified = result?.ok === true && after?.ok === true && after.result?.url === url &&
+      result.result?.verification?.ok === true;
+    if (!verified && after?.ok === true && after.result?.url === url) {
+      const test = zaloApi_('testWebhook');
+      verified = test?.ok === true && test.result?.ok === true && test.result?.url === url;
+    }
+  } catch (_) { /* Không ghi token hoặc payload ra log. */ }
+  if (verified) {
+    zbLock_(props => props.deleteProperty('WH_MAIN_SWITCHING'));
+    console.log(JSON.stringify({ok:true, webhookMain:true, verified:true, pollingBlocked:true}));
+    return;
+  }
+  // Nếu xác thực không thành công nhưng webhook đã lưu, không tự bật polling.
+  if (!after) { try { after = zaloApi_('getWebhookInfo'); } catch (_) {} }
+  const finalState = zbHookState_(after);
+  if (['empty','probe'].includes(finalState)) {
+    zbLock_(props => {props.setProperty('WH_MAIN_ACTIVE','0');props.deleteProperty('WH_MAIN_SWITCHING');});
+    console.log(JSON.stringify({ok:false,webhookMain:false,pollingRestored:true}));
+  } else {
+    console.log(JSON.stringify({ok:false,webhookMain:after?.result?.url===url,pollingBlocked:true,manualReview:true}));
+  }
+}
+// Đọc trạng thái chỉ bằng boolean, không lộ secret hoặc dữ liệu người dùng.
+function zaloMainWebhookStatus() {
+  const p = zbProps_();
+  const info = zaloApi_('getWebhookInfo');
+  const expected = 'https://vtc-zalo-relay-test.trungtuanphanag.workers.dev/zalo-main';
+  console.log(JSON.stringify({mainActive:p.getProperty('WH_MAIN_ACTIVE')==='1',switching:p.getProperty('WH_MAIN_SWITCHING')==='1',webhookMatches:info?.ok===true&&info.result?.url===expected,hookState:zbHookState_(info),pollingLease:Number(p.getProperty('ZB_LEASE')||0)>Date.now(),notifications:p.getProperty('ZALO_NOTIFY')==='1'}));
 }

@@ -11,6 +11,7 @@
     "gas:open": "clasp open-script",
     "gas:pull": "clasp pull",
     "gas:push": "clasp push",
-    "gas:pin": "node scripts/pin.cjs"
+    "gas:pin": "node scripts/pin.cjs",
+    "dev": "node scripts/preview.cjs"
   }
 }
